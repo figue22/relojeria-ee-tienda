@@ -1,0 +1,136 @@
+# Relojería EE: tienda en línea
+ 
+Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
+ 
+> **Estado:** Sprint 0 (preparación). El código empieza en el Sprint 1.
+ 
+## Alcance del MVP
+ 
+**Cliente**
+- Catálogo de unos 170 relojes de 16 marcas, con paginación, búsqueda y filtro por marca y color.
+- Detalle de producto con selector de color y disponibilidad de cada color.
+- Carrito y checkout con datos de envío. Formas de entrega: recogida en el local, domicilio propio (Chinchiná, Manizales, Villamaría) o envío a otra ciudad con Interrapidísimo.
+- Al confirmar, el pedido se guarda y se abre WhatsApp con el resumen listo para enviar al negocio.
+- Páginas «Quiénes somos» y legales (garantía, términos y datos personales).
+**Administrador**
+- Inicio de sesión seguro.
+- Crear, editar y eliminar (desactivar) productos con imagen, marca y colores con su stock.
+- Gestionar marcas.
+- Ver pedidos, el tiempo restante para pagar (3 horas), cambiar su estado y registrar la guía de envío (opcional).
+**Fuera del MVP:** pasarela de pagos en línea, cuentas de clientes, cupones, reseñas, facturación electrónica, mensajes automáticos con la API de WhatsApp Business.
+ 
+## Stack
+ 
+| Componente | Tecnología |
+|---|---|
+| Aplicación | Next.js (App Router) con TypeScript |
+| Base de datos | PostgreSQL con Prisma (Supabase o Neon) |
+| Autenticación del administrador | Auth.js |
+| Imágenes | Cloudinary o Supabase Storage |
+| Correos de respaldo | Resend |
+| Hosting | Vercel (plan Pro para uso comercial) |
+| Calidad | ESLint, pruebas automáticas y GitHub Actions |
+ 
+## Requisitos previos
+ 
+- Node.js (versión LTS vigente) y npm
+- Git
+- Una base de datos PostgreSQL (local o en la nube)
+- Cuentas de Cloudinary (o Supabase Storage) y Resend para probar imágenes y correos
+## Puesta en marcha
+ 
+```bash
+git clone <URL-DEL-REPOSITORIO>
+cd <NOMBRE-DEL-REPOSITORIO>
+npm install
+cp .env.example .env        # completar las variables (ver abajo)
+npx prisma migrate dev      # crea las tablas
+npx prisma db seed          # carga productos de ejemplo
+npm run dev                 # http://localhost:3000
+```
+ 
+Los scripts de `package.json` se definen en el Sprint 1 (HU-01): `dev`, `build`, `start`, `lint` y `test`.
+ 
+## Variables de entorno
+ 
+Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
+ 
+| Variable | Para qué sirve |
+|---|---|
+| `DATABASE_URL` | Conexión a PostgreSQL |
+| `AUTH_SECRET` | Secreto de Auth.js para las sesiones |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número del negocio que recibe los pedidos, en formato internacional (57 + 10 dígitos) |
+| `PAYMENT_TIMEOUT_HOURS` | Horas que tiene el cliente para pagar (3) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Subida de imágenes |
+| `RESEND_API_KEY` | Envío de correos |
+| `ADMIN_NOTIFICATION_EMAIL` | Correo que recibe el aviso de respaldo de cada pedido nuevo |
+ 
+## Estructura propuesta
+ 
+```
+app/          Páginas y rutas (tienda y panel /admin)
+components/   Componentes de interfaz
+lib/          Lógica compartida (precios, stock, mensaje de WhatsApp, correos)
+prisma/       Esquema, migraciones y datos de ejemplo
+tests/        Pruebas automáticas
+docs/         Documentación del proyecto
+public/       Archivos estáticos
+```
+ 
+## Modelo de datos (resumen)
+ 
+`Marca` 1—N `Producto` 1—N `Color` (con su stock) 1—N `ÍtemPedido` N—1 `Pedido`. Además, `Administrador`.
+ 
+- El ítem del pedido guarda el **precio del momento de la compra**.
+- Los productos se **desactivan**, no se borran, para no romper el historial.
+- El stock se descuenta del color elegido al crear el pedido y se repone si se cancela.
+## Flujo del pedido
+ 
+1. El cliente confirma. El servidor recalcula precios y total desde la base de datos y revisa el stock.
+2. Se guarda el pedido como **pendiente de pago** y se avisa por correo al administrador.
+3. Se abre WhatsApp con el resumen del pedido.
+4. El negocio acuerda el pago y el administrador marca el pedido como **pagado**.
+5. Estados: pendiente de pago → pagado → en preparación → enviado → entregado. A las 3 horas sin pago, el administrador lo cancela y se repone el stock.
+## Flujo de trabajo
+ 
+**Ramas**
+- `main`: siempre estable y protegida; solo se actualiza con Pull Request.
+- `feat/HU-XX-descripcion`: una rama por historia (por ejemplo, `feat/HU-04-catalogo`).
+- `fix/descripcion`: correcciones.
+**Commits** (formato Conventional Commits)
+ 
+```
+feat(catalogo): agrega paginación
+fix(checkout): corrige el cálculo del envío a Villamaría
+docs: actualiza el README
+```
+ 
+**Pull Requests:** describen la historia, enlazan su ID (HU-XX) y pasan el CI (lint, compilación y pruebas) antes de fusionarse.
+ 
+**Definición de «Hecho»:** cumple los criterios de aceptación, está revisada y fusionada, tiene pruebas donde hay lógica crítica (precios, stock, permisos), funciona en celular y escritorio, no expone secretos y está desplegada y verificada en pruebas.
+ 
+## Plan de sprints (2 semanas cada uno)
+ 
+| Sprint | Objetivo | Historias |
+|---|---|---|
+| 0 | Preparación: documentos, wireframes, cuentas | n/a |
+| 1 | Base técnica y catálogo visible | HU-01, 02, 03, 04 |
+| 2 | Panel: acceso y publicación de productos; detalle con colores | HU-05, 07, 08, 09 |
+| 3 | Stock por color y carrito | HU-10, 12, 31, 13, 14 |
+| 4 | Búsqueda, checkout y envío por WhatsApp | HU-06, 15, 16, 17, 18 |
+| 5 | Confirmación y gestión de pedidos | HU-19, 20, 21, 22, 23 |
+| 6 | Correos, marcas, pruebas y textos legales | HU-24, 25, 11, 26, 27, 29 |
+| 7 | Salida a producción y «Quiénes somos» | HU-28, 30 |
+ 
+El backlog completo está en el documento de proyecto, y las pantallas (móvil y web) en el diseño del Sprint 0.
+ 
+## Seguridad
+ 
+- Los secretos van solo en variables de entorno, nunca en el código.
+- Contraseñas cifradas, rutas de `/admin` protegidas y validación de todas las entradas.
+- La tienda no recibe ni guarda datos de tarjetas.
+- Subida de imágenes limitada a JPG, PNG y WebP, con tamaño máximo.
+## Licencia
+ 
+Proyecto privado. Todos los derechos reservados por Relojería EE. *(Confirmar con el cliente antes de publicar el repositorio.)*
+ 
