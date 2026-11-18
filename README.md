@@ -94,7 +94,7 @@ public/       Archivos estáticos
 ## Flujo de trabajo
  
 **Ramas**
-- `main`: siempre estable y protegida; solo se actualiza con Pull Request.
+- `main`: siempre estable; no se hacen commits directos, solo se actualiza con Pull Request (acuerdo del equipo, sin protección técnica en GitHub Free).
 - `feat/HU-XX-descripcion`: una rama por historia (por ejemplo, `feat/HU-04-catalogo`).
 - `fix/descripcion`: correcciones.
 **Commits** (formato Conventional Commits)
@@ -105,7 +105,7 @@ fix(checkout): corrige el cálculo del envío a Villamaría
 docs: actualiza el README
 ```
  
-**Pull Requests:** describen la historia, enlazan su ID (HU-XX) y pasan el CI (lint, compilación y pruebas) antes de fusionarse.
+**Pull Requests:** describen la historia, enlazan su ID (HU-XX) y se fusionan solo si el CI pasa.
  
 **Definición de «Hecho»:** cumple los criterios de aceptación, está revisada y fusionada, tiene pruebas donde hay lógica crítica (precios, stock, permisos), funciona en celular y escritorio, no expone secretos y está desplegada y verificada en pruebas.
  
