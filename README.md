@@ -132,5 +132,5 @@ El backlog completo está en el documento de proyecto, y las pantallas (móvil y
 - Subida de imágenes limitada a JPG, PNG y WebP, con tamaño máximo.
 ## Licencia
  
-Proyecto privado. Todos los derechos reservados por Relojería EE. *(Confirmar con el cliente antes de publicar el repositorio.)*
+Proyecto privado. Todos los derechos reservados por Relojería EE. 
  
