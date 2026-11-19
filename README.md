@@ -1,8 +1,8 @@
 # Relojería EE: tienda en línea
- 
+
 Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
- 
-> **Estado:** Sprint 0 (preparación). El código empieza en el Sprint 1.
+
+> **Estado:** Sprint 1 completado (HU-01 a HU-04: base técnica y catálogo visible).
  
 ## Alcance del MVP
  
@@ -38,18 +38,22 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 - Una base de datos PostgreSQL (local o en la nube)
 - Cuentas de Cloudinary (o Supabase Storage) y Resend para probar imágenes y correos
 ## Puesta en marcha
- 
+
 ```bash
 git clone <URL-DEL-REPOSITORIO>
 cd <NOMBRE-DEL-REPOSITORIO>
 npm install
 cp .env.example .env        # completar las variables (ver abajo)
-npx prisma migrate dev      # crea las tablas
+npx prisma migrate dev      # crea/aplica las tablas
 npx prisma db seed          # carga productos de ejemplo
 npm run dev                 # http://localhost:3000
 ```
- 
-Los scripts de `package.json` se definen en el Sprint 1 (HU-01): `dev`, `build`, `start`, `lint` y `test`.
+
+Comando único para correr la aplicación en local (tras instalar dependencias y configurar `.env`): `npm run dev`.
+
+El seed carga marcas y productos de ejemplo (activos e inactivos, con colores y stock) suficientes para probar el catálogo y la paginación (“Ver más”). Para recrear la base de datos desde cero y volver a cargar datos de ejemplo: `npx prisma migrate reset`.
+
+Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint` y `test` (`node --test`).
  
 ## Variables de entorno
  
