@@ -1,0 +1,80 @@
+# AGENTS.md — Relojería EE (tienda en línea)
+
+Guía operativa para agentes. **Debe mantenerse siempre alineada con el backlog y la planeación vigente.**
+
+## Fuentes de verdad (consultar antes de cambiar código o alcance)
+- `README.md`: visión, alcance MVP, stack, flujo, estructura y plan de sprints.
+- `Docs_Proyecto/Planeacion/Documento de Proyecto Relojeria EE v0.5.pdf`: RF/RNF, backlog HU-01–HU-31 (125 pts), criterios de aceptación, DoD, riesgos y decisiones.
+- `Docs_Proyecto/Planeacion/Planeación Sprint 0 Relojeria EE v0.5.docx.pdf`: cierre Sprint 0, datos del cliente, flujo, modelo y pantallas.
+- Ante conflicto o decisión nueva del cliente: **no asumir**; actualizar la planeación vigente, `README.md` y este archivo en el mismo PR/cambio.
+
+## Estado y alcance
+- **Estado:** Sprint 1 completado (HU-01 a HU-04: base técnica y catálogo visible). Sprints 2–7 pendientes. No ampliar alcance fuera del MVP/sprint sin priorizarlo en el backlog.
+- **MVP (cliente):** catálogo ~170 relojes de 16 marcas con paginación, búsqueda y filtros por marca y color; detalle con selector de color y disponibilidad por variante; carrito; checkout con datos de envío y aceptación de tratamiento de datos; confirmación con nº de pedido y botón para reenviar por WhatsApp; páginas “Quiénes somos” y legales (garantía, términos, datos personales).
+- **MVP (admin):** login seguro; CRUD de productos (imagen, marca, descripción, precio) y colores con stock; gestión de marcas; gestión de pedidos con tiempo restante para pagar (3 h), cambio de estado y registro de forma de entrega/guía opcional.
+- **Fuera del MVP:** pasarela de pagos en línea, cuentas/historial de clientes, cupones, reseñas, facturación electrónica, API WhatsApp Business, integración/seguimiento automático con transportadoras, reportes, múltiples administradores.
+
+## Reglas de negocio (no violar)
+- **Pedido:** al confirmar, recalcular precios/total desde BD y validar stock en servidor; guardar el pedido antes de abrir WhatsApp; enviar correo de respaldo al admin.
+- **Estados:** `pendiente de pago → pagado → en preparación → enviado → entregado` y `cancelado`. Plazo de pago: 3 h (`PAYMENT_TIMEOUT_HOURS`); vencido se cancela y se repone stock (propuesta MVP: cancelación manual en admin).
+- **Stock:** por **color/variante**. Descontar del color elegido al crear el pedido; reponer si se cancela. No vender agotados.
+- **Precios/integridad:** `ÍtemPedido` guarda el precio unitario al momento de la compra (cambios posteriores no alteran pedidos). Moneda: COP.
+- **Productos:** se **desactivan**, no se borran (preservar historial).
+- **Entrega (HU-17):** recogida en local (gratis); domicilio — Chinchiná gratis, Manizales $6.000, Villamaría $5.000; otras ciudades con Interrapidísimo (costo por confirmar con el negocio).
+- **WhatsApp:** `NEXT_PUBLIC_WHATSAPP_NUMBER` = `573014133930`. Mensaje con productos, cantidades, envío, total y datos del cliente.
+- **Pagos:** sin pasarela en el MVP; verificación manual. La tienda **no recibe ni almacena datos de tarjetas**.
+- **Legal:** garantía por funcionamiento (cambio por misma referencia/ajuste de diferencia, sin devolución total) según cliente; textos legales y de datos personales deben revisarse con asesor antes de publicar (Ley 1581/2012, Ley 1480/2011).
+
+## Modelo de datos (resumen)
+- `Marca (1–N) Producto (1–N) Color[stock] (1–N) ÍtemPedido (N–1) Pedido`; además `Administrador`.
+- **Pedido:** datos de contacto/envío, forma de entrega y guía opcional.
+- **ÍtemPedido:** referencia a color y precio unitario histórico.
+- Ajustar al esquema real en `prisma/` (HU-02) sin romper estas reglas.
+
+## Memoria
+- Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones
+tomadas.
+- Al terminar una tarea, actualízalo: estado actual, decisiones importantes (con su
+porqué) y errores a evitar.
+- Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte.
+- Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de
+dejarlo en la memoria.
+- No guardes nunca datos sensibles (claves, tokens, datos personales).
+
+## Stack y convenciones
+- **App:** Next.js (App Router) + TypeScript. **BD:** PostgreSQL + Prisma (Supabase/Neon). **Auth admin:** Auth.js. **Imágenes:** Cloudinary o Supabase Storage (URL en BD). **Correos:** Resend (aviso admin; correo a cliente requiere dominio verificado). **Hosting:** Vercel Pro (uso comercial). **CI:** GitHub Actions.
+- **Estructura propuesta:** `app/` (tienda y `/admin`), `components/`, `lib/` (precios, stock, WhatsApp, correos), `prisma/`, `tests/`, `docs/`, `public/`.
+- Seguir convenciones existentes del repo; no asumir librerías ausentes. No agregar comentarios salvo solicitud. Responsive desde 360 px.
+
+## Plan y backlog (referencia)
+- **Sprints (2 semanas, 125 pts):** S0 preparación; S1 base técnica y catálogo (HU-01,02,03,04); S2 auth admin, publicación y detalle con colores (HU-05,07,08,09); S3 stock por color y carrito (HU-10,12,31,13,14); S4 búsqueda, checkout y WhatsApp (HU-06,15,16,17,18); S5 confirmación y gestión de pedidos (HU-19,20,21,22,23); S6 correos, marcas, pruebas/seguridad/legal (HU-24,25,11,26,27,29); S7 producción y “Quiénes somos” (HU-28,30).
+- Antes de implementar, leer y cumplir los **criterios de aceptación** de la HU correspondiente en el Documento de Proyecto.
+
+## Flujo de trabajo y calidad
+- **Ramas:** `main` estable (solo vía PR, convención del equipo). `feat/HU-XX-descripcion`, `fix/descripcion`. Commits Conventional Commits. Enlazar HU-XX en PRs.
+- **DoD:** criterios cumplidos, PR revisada/fusionada, pruebas en lógica crítica (precios, stock, permisos/pedidos), funciona en móvil/escritorio, sin secretos expuestos, verificada en entorno de pruebas, docs afectadas actualizadas.
+- **Comandos (HU-01/Sprint 1):** `dev`, `build`, `start`, `lint`, `test` según `package.json`/README. Ejecutar lint/typecheck/tests relevantes cuando existan; no asumir framework.
+- **CI (HU-01):** lint y compilación en cada push.
+
+## Seguridad y configuración
+- Secretos solo en `.env` (nunca versionado). Ver `.env.example`: `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `PAYMENT_TIMEOUT_HOURS`, credenciales de imágenes, `RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`.
+- Contraseñas cifradas, rutas `/admin` protegidas, validación de entradas, HTTPS. Imágenes: solo JPG/PNG/WebP con tamaño máximo.
+
+## Pendientes conocidos (no inventar)
+- Dirección, horario y texto de presentación para “Quiénes somos”/footer (pregunta 13, Sprint 0).
+- Cuentas/servicios y checklist de despliegue pendientes (Sprint 0).
+- Cancelación por impago: manual vs automática a las 3 h (propuesta: manual).
+- Dominio propio opcional (habilita correos a clientes, HU-24). Campos obligatorios checkout (propuesta: nombre, teléfono, dirección; correo opcional).
+- RUT/cámara de comercio sin fecha (bloquea pasarela futura).
+
+## Mantener alineación
+- Al avanzar/cerrar HUs o sprints, actualizar este archivo, `README.md` y la documentación con alcance real, comandos, estructura y decisiones.
+- Toda decisión de negocio/técnica que impacte el backlog debe reflejarse en la planeación vigente y aquí.
+
+## Reglas
+- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código. 
+
+## Forma de trabajar
+- Haz solo lo que se pide: no añadas funcionalidades por tu cuenta.
+- Cambios pequeños y enfocados; no reescribas lo que ya funciona.
+- Al terminar, resume qué has cambiado y cualquier decisión que deba revisar. 
