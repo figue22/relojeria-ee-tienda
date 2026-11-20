@@ -7,11 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test"
+    "test": "node --experimental-strip-types --test",
+    "admin:create": "node scripts/create-admin.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "next": "14.2.35",
+    "next-auth": "^5.0.0-beta.32",
     "react": "^18",
     "react-dom": "^18"
   },
@@ -19,6 +23,7 @@
     "seed": "node prisma/seed.js"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
