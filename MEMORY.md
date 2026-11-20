@@ -3,7 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas.
 
 ## Estado actual
 - Sprint 0 y **Sprint 1 completados** (HU-01–HU-04, spec 001).
-- Sprint 2 SDD: **002 (HU-07) implementada y verificada**. **003 (HU-08/09) implementada y verificada** (T1–T9; Cloudinary/upload, validaciones, admin productos listado/crear/editar, RF-11 en BD; lint/build/test 31/31). **004** borrador pendiente de aprobación (requiere texto literal garantía P11).
+- **Sprint 2 completado**: 002 (HU-07) y 003 (HU-08/09) vía PR #33; 004 (HU-05) implementada y verificada manualmente (`/products/[id]`, garantía P11 literal, selector de colores/disponibilidad, lint/build/test 37/37).
 
 ## Decisiones (y por qué)
 - Sin pasarela en MVP (pago WhatsApp, verificación manual). Stock por **color/variante**; ítem guarda precio histórico; productos se **desactivan**.
@@ -15,5 +15,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas.
 - Páginas `[id]/edit` bajo `products` requieren imports relativos `../../actions` y `../../_components/*`.
 
 ## Próximos pasos
-- Revisar/aprobar spec 004 (requiere texto literal garantía P11) y definir su plan/tareas; continuar HU-05 según backlog Sprint 2.
+- Iniciar **Sprint 3** (HU-10, HU-12, HU-31, HU-13, HU-14: stock por color/variante y carrito) con SDD (spec/plan/tareas según backlog).
 - Pendientes globales: cuentas/servicios, contenido HU-30, textos legales, campos checkout, política cancelación 3 h.

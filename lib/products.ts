@@ -17,6 +17,22 @@ export type CatalogPage = {
   nextSkip: number;
 };
 
+export type ProductDetailColor = {
+  id: string;
+  name: string;
+  stock: number;
+};
+
+export type ProductDetail = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  imageUrl: string;
+  brandName: string;
+  colors: ProductDetailColor[];
+};
+
 export async function getActiveProductsPage(params?: {
   skip?: number;
   take?: number;
@@ -58,5 +74,43 @@ export async function getActiveProductsPage(params?: {
     items,
     hasMore,
     nextSkip: skip + items.length,
+  };
+}
+
+export async function getActiveProductDetailById(
+  id: string
+): Promise<ProductDetail | null> {
+  const row = await prisma.product.findFirst({
+    where: { id, active: true },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      imageUrl: true,
+      brand: {
+        select: { name: true },
+      },
+      colors: {
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: {
+          id: true,
+          name: true,
+          stock: true,
+        },
+      },
+    },
+  });
+
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    price: Number(row.price),
+    imageUrl: row.imageUrl,
+    brandName: row.brand.name,
+    colors: row.colors,
   };
 }

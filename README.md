@@ -2,7 +2,7 @@
 
 Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
 
-> **Estado:** Sprint 1 completado (HU-01 a HU-04). Sprint 2 en progreso: HU-07, HU-08 y HU-09 implementadas y verificadas.
+> **Estado:** Sprint 1 completado (HU-01 a HU-04). Sprint 2 completado (HU-05, HU-07, HU-08 y HU-09 implementadas y verificadas).
  
 ## Alcance del MVP
  
