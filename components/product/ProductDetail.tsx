@@ -2,7 +2,7 @@
 import { formatCOP } from "@/lib/format";
 import { PRODUCT_WARRANTY_TEXT, isAllOutOfStock } from "@/lib/product-detail";
 import type { ProductDetail as ProductDetailType } from "@/lib/products";
-import { ColorSelector } from "./ColorSelector";
+import { ProductPurchaseControls } from "./ProductPurchaseControls";
 
 type Props = {
   product: ProductDetailType;
@@ -35,11 +35,8 @@ export function ProductDetail({ product }: Props) {
           <h2 className="product-detail-section-title">Garantía</h2>
           <p>{PRODUCT_WARRANTY_TEXT}</p>
         </section>
-        <ColorSelector colors={product.colors} />
         {allOut ? <p className="product-status-agotado">Agotado</p> : null}
-        <button type="button" className="add-to-cart-button" disabled>
-          Agregar al carrito
-        </button>
+        <ProductPurchaseControls product={product} />
       </div>
     </div>
   );

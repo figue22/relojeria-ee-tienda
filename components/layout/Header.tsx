@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
 import { navLinks, site } from "@/lib/site";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { count } = useCart();
 
   return (
     <header className="site-header">
@@ -43,7 +45,11 @@ export function Header() {
           ))}
         </nav>
 
-        <Link href="/carrito" className="cart-link" aria-label="Carrito">
+        <Link
+          href="/carrito"
+          className="cart-link"
+          aria-label={count > 0 ? `Carrito, ${count} unidades` : "Carrito"}
+        >
           <svg
             aria-hidden="true"
             width="22"
@@ -63,6 +69,7 @@ export function Header() {
             <circle cx="17" cy="20" r="1.5" fill="currentColor" />
           </svg>
           <span className="cart-text">Carrito</span>
+          {count > 0 ? <span className="cart-count">{count}</span> : null}
         </Link>
       </div>
     </header>
