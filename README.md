@@ -2,7 +2,7 @@
 
 Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
 
-> **Estado:** Sprint 1 completado (HU-01 a HU-04: base técnica y catálogo visible).
+> **Estado:** Sprint 1 completado (HU-01 a HU-04). Sprint 2 en progreso: HU-07, HU-08 y HU-09 implementadas y verificadas.
  
 ## Alcance del MVP
  
@@ -53,7 +53,7 @@ Comando único para correr la aplicación en local (tras instalar dependencias y
 
 El seed carga marcas y productos de ejemplo (activos e inactivos, con colores y stock) suficientes para probar el catálogo y la paginación (“Ver más”). Para recrear la base de datos desde cero y volver a cargar datos de ejemplo: `npx prisma migrate reset`.
 
-Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint` y `test` (`node --test`).
+Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (`node --test`) y `admin:create` (crea/actualiza el administrador inicial).
  
 ## Variables de entorno
  
@@ -63,11 +63,24 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 |---|---|
 | `DATABASE_URL` | Conexión a PostgreSQL |
 | `AUTH_SECRET` | Secreto de Auth.js para las sesiones |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales usadas por `npm run admin:create` para configurar el administrador inicial (no se versionan) |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número del negocio que recibe los pedidos, en formato internacional (57 + 10 dígitos) |
 | `PAYMENT_TIMEOUT_HOURS` | Horas que tiene el cliente para pagar (3) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Subida de imágenes |
 | `RESEND_API_KEY` | Envío de correos |
 | `ADMIN_NOTIFICATION_EMAIL` | Correo que recibe el aviso de respaldo de cada pedido nuevo |
+
+## Acceso de administrador (HU-07)
+
+1. Configura `AUTH_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env`.
+2. Crea o actualiza el administrador inicial: `npm run admin:create` (no hay registro público).
+3. Inicia sesión en `/admin/login`; el panel `/admin` requiere sesión válida y permite cerrar sesión con «Salir».
+4. Seguridad: la sesión expira tras 10 minutos de inactividad y se informa al usuario al requerir nuevo inicio de sesión. Tras 5 intentos fallidos se aplica un bloqueo temporal de 30 minutos con mensaje específico. Si las credenciales son incorrectas (correo o contraseña), el mensaje es genérico sin indicar cuál dato falló. Las credenciales se validan en servidor.
+
+## Gestión de productos en el panel (HU-08, HU-09)
+
+- Requiere `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` configuradas en `.env` (no versionar secretos).
+- Con sesión de administrador, gestiona productos desde `/admin/products` (listado con búsqueda/paginación, foto, nombre, marca, precio y estado): crear en `/admin/products/new` y editar en `/admin/products/[id]/edit` (nombre, descripción, precio COP entero > 0, marca e imagen JPG/PNG/WebP máx. 5 MB, con vista previa). La imagen se sube al servicio de almacenamiento y en BD se guarda solo la URL; al editar sin nueva imagen se conserva la anterior. Los cambios se reflejan en el catálogo. La gestión de colores/stock por variante se difiere a HU-10/HU-31.
  
 ## Estructura propuesta
  
