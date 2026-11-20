@@ -928,3 +928,137 @@ button {
     font-size: 2rem;
   }
 }
+
+.admin-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-fieldset legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.admin-colors-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-color-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  background: var(--surface-alt);
+}
+
+.admin-color-actions {
+  display: grid;
+  gap: 6px;
+  align-items: start;
+}
+
+.admin-color-actions .admin-button {
+  width: auto;
+  justify-self: start;
+}
+
+.admin-checkbox-field {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.admin-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 640px) {
+  .admin-color-row {
+    grid-template-columns: 1fr 140px;
+    align-items: end;
+  }
+
+  .admin-color-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+.admin-colors-summary {
+  max-width: 260px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-row-actions .admin-button {
+  width: auto;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.admin-button-danger {
+  width: auto;
+  background: transparent;
+  color: #e7a3a3;
+  border: 1px solid #5a2f2f;
+}
+
+.admin-button-danger:hover {
+  border-color: #e7a3a3;
+}
+
+.admin-dialog {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  width: min(92vw, 520px);
+  max-width: 520px;
+}
+
+.admin-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.admin-dialog-content {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-dialog-title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.admin-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.admin-dialog-actions .admin-button {
+  width: auto;
+}

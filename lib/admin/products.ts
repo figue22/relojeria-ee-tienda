@@ -1,7 +1,13 @@
-﻿import { prisma } from "@/lib/db";
-import { getPageRange } from "@/lib/catalog";
+﻿import { prisma } from "../db.ts";
+import { getPageRange } from "../catalog.ts";
 
 export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
+
+export type AdminProductColor = {
+  id: string;
+  name: string;
+  stock: number;
+};
 
 export type AdminProductListItem = {
   id: string;
@@ -10,6 +16,8 @@ export type AdminProductListItem = {
   imageUrl: string;
   active: boolean;
   brandName: string;
+  stockTotal: number;
+  colors: AdminProductColor[];
 };
 
 export type AdminProductListResult = {
@@ -61,6 +69,10 @@ export async function listAdminProducts(params?: {
       imageUrl: true,
       active: true,
       brand: { select: { name: true } },
+      colors: {
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, name: true, stock: true },
+      },
     },
   });
 
@@ -72,6 +84,8 @@ export async function listAdminProducts(params?: {
       imageUrl: row.imageUrl,
       active: row.active,
       brandName: row.brand.name,
+      stockTotal: row.colors.reduce((sum, c) => sum + c.stock, 0),
+      colors: row.colors,
     })),
     total,
     page: safePage,
@@ -81,6 +95,13 @@ export async function listAdminProducts(params?: {
   };
 }
 
+export type AdminProductColorDetail = {
+  id: string;
+  name: string;
+  stock: number;
+  hasOrders: boolean;
+};
+
 export type AdminProductDetail = {
   id: string;
   name: string;
@@ -89,6 +110,7 @@ export type AdminProductDetail = {
   imageUrl: string;
   active: boolean;
   brandId: string;
+  colors: AdminProductColorDetail[];
 };
 
 export async function getAdminProductById(
@@ -104,6 +126,15 @@ export async function getAdminProductById(
       imageUrl: true,
       active: true,
       brandId: true,
+      colors: {
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: {
+          id: true,
+          name: true,
+          stock: true,
+          _count: { select: { orderItems: true } },
+        },
+      },
     },
   });
   if (!row) return null;
@@ -115,6 +146,12 @@ export async function getAdminProductById(
     imageUrl: row.imageUrl,
     active: row.active,
     brandId: row.brandId,
+    colors: row.colors.map((c) => ({
+      id: c.id,
+      name: c.name,
+      stock: c.stock,
+      hasOrders: c._count.orderItems > 0,
+    })),
   };
 }
 
@@ -125,46 +162,163 @@ export async function listBrandsForSelect() {
   });
 }
 
-export type CreateProductData = {
+export type ColorInputData = {
+  id?: string;
   name: string;
-  description: string;
-  price: number;
-  brandId: string;
-  imageUrl: string;
+  stock: number;
 };
 
-export async function createProduct(data: CreateProductData) {
-  return prisma.product.create({
-    data: {
-      name: data.name,
-      description: data.description,
-      price: data.price,
-      brandId: data.brandId,
-      imageUrl: data.imageUrl,
-      active: true,
-    },
-    select: { id: true },
-  });
-}
-
-export type UpdateProductData = {
+export type ProductWithColorsData = {
   name: string;
   description: string;
   price: number;
   brandId: string;
   imageUrl?: string;
+  active: boolean;
+  colors: ColorInputData[];
 };
 
-export async function updateProduct(id: string, data: UpdateProductData) {
-  return prisma.product.update({
+export class ColorInOrdersError extends Error {
+  constructor() {
+    super(
+      "Este color ya tiene pedidos asociados y no se puede quitar. Solo puedes dejar su stock en 0.",
+    );
+    this.name = "ColorInOrdersError";
+  }
+}
+
+export async function createProduct(data: {
+  name: string;
+  description: string;
+  price: number;
+  brandId: string;
+  imageUrl: string;
+  active: boolean;
+  colors: ColorInputData[];
+}) {
+  return prisma.$transaction(async (tx) => {
+    const product = await tx.product.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        brandId: data.brandId,
+        imageUrl: data.imageUrl,
+        active: data.active,
+        colors: {
+          create: data.colors.map((c) => ({ name: c.name, stock: c.stock })),
+        },
+      },
+      select: { id: true },
+    });
+    return product;
+  });
+}
+
+export async function updateProductWithColors(
+  id: string,
+  data: ProductWithColorsData,
+): Promise<{ id: string }> {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        imageUrl: true,
+        colors: {
+          select: {
+            id: true,
+            _count: { select: { orderItems: true } },
+          },
+        },
+      },
+    });
+    if (!existing) {
+      throw new Error("PRODUCT_NOT_FOUND");
+    }
+
+    const incomingIds = new Set(
+      data.colors.filter((c) => c.id).map((c) => c.id as string),
+    );
+    for (const color of existing.colors) {
+      if (!incomingIds.has(color.id) && color._count.orderItems > 0) {
+        throw new ColorInOrdersError();
+      }
+    }
+
+    await tx.product.update({
+      where: { id },
+      data: {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        brandId: data.brandId,
+        active: data.active,
+        ...(data.imageUrl ? { imageUrl: data.imageUrl } : {}),
+      },
+    });
+
+    const existingIds = new Set(existing.colors.map((c) => c.id));
+    for (const incoming of data.colors) {
+      if (incoming.id && existingIds.has(incoming.id)) {
+        await tx.color.update({
+          where: { id: incoming.id },
+          data: { name: incoming.name, stock: incoming.stock },
+        });
+      } else {
+        await tx.color.create({
+          data: {
+            productId: id,
+            name: incoming.name,
+            stock: incoming.stock,
+          },
+        });
+      }
+    }
+
+    const toDelete = existing.colors.filter((c) => !incomingIds.has(c.id));
+    if (toDelete.length > 0) {
+      await tx.color.deleteMany({
+        where: { id: { in: toDelete.map((c) => c.id) } },
+      });
+    }
+
+    return { id };
+  });
+}
+
+export async function setProductActive(
+  id: string,
+  active: boolean,
+): Promise<{ id: string } | null> {
+  if (active) {
+    const product = await prisma.product.findUnique({
+      where: { id },
+      select: { id: true, _count: { select: { colors: true } } },
+    });
+    if (!product) return null;
+    if (product._count.colors < 1) {
+      throw new Error("ACTIVE_REQUIRES_COLOR");
+    }
+  }
+  const updated = await prisma.product.update({
     where: { id },
-    data: {
-      name: data.name,
-      description: data.description,
-      price: data.price,
-      brandId: data.brandId,
-      ...(data.imageUrl ? { imageUrl: data.imageUrl } : {}),
-    },
+    data: { active },
     select: { id: true },
   });
+  return updated;
+}
+
+export async function updateProductColorStock(
+  colorId: string,
+  stock: number,
+): Promise<boolean> {
+  if (!Number.isInteger(stock) || stock < 0) {
+    throw new Error("INVALID_STOCK");
+  }
+  const result = await prisma.color.updateMany({
+    where: { id: colorId },
+    data: { stock },
+  });
+  return result.count === 1;
 }

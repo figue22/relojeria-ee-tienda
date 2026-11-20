@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { listAdminProducts } from "@/lib/admin/products";
 import { formatCOP } from "@/lib/format";
+import { ProductVisibilityActions } from "./_components/ProductVisibilityActions";
 
 type SearchParams = {
   q?: string;
@@ -93,6 +94,8 @@ export default async function AdminProductsPage({
                   <th>Nombre</th>
                   <th>Marca</th>
                   <th>Precio</th>
+                  <th>Stock total</th>
+                  <th>Colores</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -112,6 +115,14 @@ export default async function AdminProductsPage({
                     <td>{product.name}</td>
                     <td>{product.brandName}</td>
                     <td>{formatCOP(product.price)}</td>
+                    <td>{product.stockTotal}</td>
+                    <td className="admin-colors-summary">
+                      {product.colors.length > 0
+                        ? product.colors
+                            .map((c) => `${c.name} (${c.stock})`)
+                            .join(", ")
+                        : "—"}
+                    </td>
                     <td>
                       <span
                         className={
@@ -124,12 +135,19 @@ export default async function AdminProductsPage({
                       </span>
                     </td>
                     <td>
-                      <Link
-                        href={`/admin/products/${product.id}/edit`}
-                        className="admin-inline-link"
-                      >
-                        Editar
-                      </Link>
+                      <div className="admin-row-actions">
+                        <Link
+                          href={`/admin/products/${product.id}/edit`}
+                          className="admin-inline-link"
+                        >
+                          Editar
+                        </Link>
+                        <ProductVisibilityActions
+                          productId={product.id}
+                          productName={product.name}
+                          active={product.active}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -151,6 +169,15 @@ export default async function AdminProductsPage({
                   <strong>{product.name}</strong>
                   <span className="admin-muted">{product.brandName}</span>
                   <span>{formatCOP(product.price)}</span>
+                  <span>Stock total: {product.stockTotal}</span>
+                  <span className="admin-muted">
+                    Colores:{" "}
+                    {product.colors.length > 0
+                      ? product.colors
+                          .map((c) => `${c.name} (${c.stock})`)
+                          .join(", ")
+                      : "—"}
+                  </span>
                   <span
                     className={
                       product.active
@@ -160,12 +187,19 @@ export default async function AdminProductsPage({
                   >
                     {product.active ? "Activo" : "Inactivo"}
                   </span>
-                  <Link
-                    href={`/admin/products/${product.id}/edit`}
-                    className="admin-inline-link"
-                  >
-                    Editar
-                  </Link>
+                  <div className="admin-row-actions">
+                    <Link
+                      href={`/admin/products/${product.id}/edit`}
+                      className="admin-inline-link"
+                    >
+                      Editar
+                    </Link>
+                    <ProductVisibilityActions
+                      productId={product.id}
+                      productName={product.name}
+                      active={product.active}
+                    />
+                  </div>
                 </div>
               </article>
             ))}

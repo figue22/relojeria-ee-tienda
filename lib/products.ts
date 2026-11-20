@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/db";
-import { normalizePagination } from "@/lib/catalog";
+import { prisma } from "./db.ts";
+import { normalizePagination } from "./catalog.ts";
 
 export const CATALOG_PAGE_SIZE = 8;
 
@@ -9,6 +9,7 @@ export type CatalogProduct = {
   price: number;
   imageUrl: string;
   brandName: string;
+  isOutOfStock: boolean;
 };
 
 export type CatalogPage = {
@@ -56,6 +57,9 @@ export async function getActiveProductsPage(params?: {
       brand: {
         select: { name: true },
       },
+      colors: {
+        select: { stock: true },
+      },
     },
   });
 
@@ -68,6 +72,8 @@ export async function getActiveProductsPage(params?: {
     price: Number(row.price),
     imageUrl: row.imageUrl,
     brandName: row.brand.name,
+    isOutOfStock:
+      row.colors.length === 0 || row.colors.every((c) => c.stock <= 0),
   }));
 
   return {

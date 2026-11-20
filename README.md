@@ -2,7 +2,7 @@
 
 Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
 
-> **Estado:** Sprint 1 completado (HU-01 a HU-04). Sprint 2 completado (HU-05, HU-07, HU-08 y HU-09 implementadas y verificadas).
+> **Estado:** Sprint 1 y Sprint 2 completados (HU-01 a HU-05, HU-07 a HU-09). Sprint 3 en curso: Tema 1 (HU-10, HU-12, HU-31, spec 005) implementado y verificado (lint, build, test y verificación manual en verde). Tema 2 (HU-13, HU-14) pendiente.
  
 ## Alcance del MVP
  
@@ -53,7 +53,7 @@ Comando único para correr la aplicación en local (tras instalar dependencias y
 
 El seed carga marcas y productos de ejemplo (activos e inactivos, con colores y stock) suficientes para probar el catálogo y la paginación (“Ver más”). Para recrear la base de datos desde cero y volver a cargar datos de ejemplo: `npx prisma migrate reset`.
 
-Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (`node --test`) y `admin:create` (crea/actualiza el administrador inicial).
+Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (`node --test`), `admin:create` (crea/actualiza el administrador inicial) y `products:backfill-colors` (asigna color "Único" con stock 0 a productos sin colores; idempotente, HU-31/RF-03). Para entornos existentes con productos sin colores, ejecutar tras aplicar migraciones: `npm run products:backfill-colors`.
  
 ## Variables de entorno
  
@@ -77,10 +77,12 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 3. Inicia sesión en `/admin/login`; el panel `/admin` requiere sesión válida y permite cerrar sesión con «Salir».
 4. Seguridad: la sesión expira tras 10 minutos de inactividad y se informa al usuario al requerir nuevo inicio de sesión. Tras 5 intentos fallidos se aplica un bloqueo temporal de 30 minutos con mensaje específico. Si las credenciales son incorrectas (correo o contraseña), el mensaje es genérico sin indicar cuál dato falló. Las credenciales se validan en servidor.
 
-## Gestión de productos en el panel (HU-08, HU-09)
+## Gestión de productos en el panel (HU-08, HU-09, HU-10, HU-12, HU-31)
 
 - Requiere `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` configuradas en `.env` (no versionar secretos).
-- Con sesión de administrador, gestiona productos desde `/admin/products` (listado con búsqueda/paginación, foto, nombre, marca, precio y estado): crear en `/admin/products/new` y editar en `/admin/products/[id]/edit` (nombre, descripción, precio COP entero > 0, marca e imagen JPG/PNG/WebP máx. 5 MB, con vista previa). La imagen se sube al servicio de almacenamiento y en BD se guarda solo la URL; al editar sin nueva imagen se conserva la anterior. Los cambios se reflejan en el catálogo. La gestión de colores/stock por variante se difiere a HU-10/HU-31.
+- Con sesión de administrador, gestiona productos desde `/admin/products` (listado con búsqueda/paginación, foto, nombre, marca, precio, stock total, colores con su stock y estado Activo/Inactivo): crear en `/admin/products/new` y editar en `/admin/products/[id]/edit` (nombre, descripción, precio COP entero > 0, marca, imagen JPG/PNG/WebP máx. 5 MB con vista previa, colores con nombre y stock entero ≥ 0, y casilla “Visible en la tienda”). Un producto activo debe tener al menos un color y no se permiten nombres de color duplicados en el mismo producto; los colores con pedidos asociados no se pueden quitar (solo se puede dejar su stock en 0).
+- Visibilidad y stock: “Quitar de la tienda” solicita confirmación y desactiva el producto sin borrarlo ni afectar pedidos anteriores; “Activar” lo reactiva sin confirmación. Los productos inactivos no aparecen en catálogo/búsqueda y su detalle responde como no encontrado. Los cambios de datos, stock y visibilidad se reflejan en la tienda.
+- La imagen se sube al servicio de almacenamiento y en BD se guarda solo la URL; al editar sin nueva imagen se conserva la anterior. Para entornos existentes con productos sin colores, ejecutar tras aplicar migraciones: `npm run products:backfill-colors` (idempotente).
  
 ## Estructura propuesta
  
