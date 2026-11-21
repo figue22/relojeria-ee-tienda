@@ -2,7 +2,7 @@
 
 Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma un carrito y confirma su pedido; el pedido se guarda y se envía por **WhatsApp** al negocio, que coordina el pago con él. El administrador gestiona productos, marcas y pedidos desde un panel propio.
 
-> **Estado:** Sprint 1 y Sprint 2 completados (HU-01 a HU-05, HU-07 a HU-09). Sprint 3 en curso: Tema 1 (HU-10, HU-12, HU-31, spec 005) implementado y verificado. Tema 2 (HU-13, HU-14, spec 006, carrito) implementado y verificado (lint, build, test y verificación manual en verde).
+> **Estado:** Sprints 1–3 completados y mergeados en `main` (HU-01 a HU-05, HU-07 a HU-10, HU-12 a HU-14, HU-31). Sprint 4 en curso: HU-15 (spec 007, carrito persistente) implementada y verificada en rama `feat/sprint-4-hu15-carrito-persistente` (lint/build/test y verificación manual en verde); pendiente commit/PR.
  
 ## Alcance del MVP
  
