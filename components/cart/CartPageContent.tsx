@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getCartVariants } from "@/app/actions/cart";
 import type { CartVariantState } from "@/app/actions/cart";
 import { useCart } from "@/components/cart/CartProvider";
@@ -33,9 +33,7 @@ function buildDisplay(
     const v = variants[item.colorId];
     if (!v || !v.available || v.stock <= 0) {
       const name = v?.productName ? `"${v.productName}"` : "Un producto";
-      notices.push(
-        `${name} ya no está disponible y se quitó del carrito.`
-      );
+      notices.push(`${name} ya no está disponible y se quitó del carrito.`);
       continue;
     }
     const productName = v.productName ?? "Producto";
@@ -70,74 +68,89 @@ function buildDisplay(
   return { lines, notices, nextItems };
 }
 
+function toItemsKey(items: CartStoredItem[]): string {
+  return items.map((item) => `${item.colorId}:${item.quantity}`).join("|");
+}
+
 export function CartPageContent() {
-  const { items, updateQuantity, removeItem, replaceItems } = useCart();
+  const { items, hydrated, updateQuantity, removeItem, replaceItems } = useCart();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const validatedRef = useRef(false);
-  const itemsRef = useRef(items);
+  const adjustmentRef = useRef<{ key: string; notices: string[] } | null>(null);
+
+  const itemsKey = useMemo(() => toItemsKey(items), [items]);
 
   useEffect(() => {
-    itemsRef.current = items;
-  }, [items]);
-
-  useEffect(() => {
-    if (validatedRef.current) return;
-    validatedRef.current = true;
-    const current = itemsRef.current;
-    if (current.length === 0) {
-      setLines([]);
-      setNotices([]);
-      setLoading(false);
+    if (!hydrated) {
+      setLoading(true);
       return;
     }
-    (async () => {
-      try {
-        const variants = await getCartVariants(current.map((i) => i.colorId));
-        const { lines: nextLines, notices: nextNotices, nextItems } = buildDisplay(
-          current,
-          variants
-        );
-        const changed =
-          nextItems.length !== current.length ||
-          nextItems.some((it, idx) => it.colorId !== current[idx]?.colorId || it.quantity !== current[idx]?.quantity);
-        if (changed) {
-          replaceItems(nextItems);
+
+    let cancelled = false;
+
+    async function validateCart() {
+      setLoading(true);
+      setError(null);
+
+      if (items.length === 0) {
+        const adjustment = adjustmentRef.current;
+        if (adjustment && adjustment.key === itemsKey) {
+          setNotices(adjustment.notices);
+        } else {
+          adjustmentRef.current = null;
+          setNotices([]);
         }
-        setLines(nextLines);
-        setNotices(nextNotices);
-      } catch {
-        setError("No se pudo validar el carrito. Intenta de nuevo.");
-      } finally {
+        setLines([]);
         setLoading(false);
+        return;
       }
-    })();
-  }, [replaceItems]);
 
-  // sync lines with item quantity/changes after validation (for local updates)
-  useEffect(() => {
-    if (!validatedRef.current || loading) return;
-    setLines((prev) =>
-      prev
-        .map((line) => {
-          const stored = items.find((i) => i.colorId === line.colorId);
-          if (!stored) return null;
-          return { ...line, quantity: stored.quantity };
-        })
-        .filter((l): l is CartLine => l !== null)
-    );
-  }, [items, loading]);
+      try {
+        const variants = await getCartVariants(items.map((item) => item.colorId));
+        if (cancelled) return;
 
-  const itemIdsKey = items.map((i) => i.colorId).join("|");
-  useEffect(() => {
-    // keep lines in sync when items removed/added post-validation
-    if (!validatedRef.current || loading) return;
-    setLines((prev) => prev.filter((l) => items.some((i) => i.colorId === l.colorId)));
-  }, [itemIdsKey, loading, items]);
+        const { lines: nextLines, notices: nextNotices, nextItems } = buildDisplay(items, variants);
+        const changed =
+          nextItems.length !== items.length ||
+          nextItems.some(
+            (item, index) =>
+              item.colorId !== items[index]?.colorId || item.quantity !== items[index]?.quantity
+          );
+        const nextItemsKey = toItemsKey(nextItems);
 
-  if (loading) {
+        if (changed) {
+          adjustmentRef.current = { key: nextItemsKey, notices: nextNotices };
+          replaceItems(nextItems);
+          setNotices(nextNotices);
+        } else if (adjustmentRef.current?.key === itemsKey) {
+          setNotices(adjustmentRef.current.notices);
+        } else {
+          adjustmentRef.current = null;
+          setNotices([]);
+        }
+
+        setLines(nextLines);
+      } catch {
+        if (!cancelled) {
+          setError("No se pudo validar el carrito. Intenta de nuevo.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void validateCart();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, items, itemsKey, replaceItems]);
+
+  if (!hydrated || loading) {
     return (
       <section className="cart-page">
         <h1 className="cart-title">Carrito</h1>
@@ -161,9 +174,9 @@ export function CartPageContent() {
         <h1 className="cart-title">Carrito</h1>
         {notices.length > 0 ? (
           <div className="cart-notices" aria-live="polite">
-            {notices.map((n, i) => (
-              <p key={i} className="cart-notice-warning">
-                {n}
+            {notices.map((notice, index) => (
+              <p key={`${notice}-${index}`} className="cart-notice-warning">
+                {notice}
               </p>
             ))}
           </div>
@@ -178,7 +191,7 @@ export function CartPageContent() {
     );
   }
 
-  const total = calculateCartTotal(lines.map((l) => ({ unitPrice: l.price, quantity: l.quantity })));
+  const total = calculateCartTotal(lines.map((line) => ({ unitPrice: line.price, quantity: line.quantity })));
   const units = countCartUnits(items);
 
   return (
@@ -187,9 +200,9 @@ export function CartPageContent() {
 
       {notices.length > 0 ? (
         <div className="cart-notices" aria-live="polite">
-          {notices.map((n, i) => (
-            <p key={i} className="cart-notice-warning">
-              {n}
+          {notices.map((notice, index) => (
+            <p key={`${notice}-${index}`} className="cart-notice-warning">
+              {notice}
             </p>
           ))}
         </div>
@@ -223,7 +236,7 @@ export function CartPageContent() {
                     onClick={() => updateQuantity(line.colorId, line.quantity - 1, line.stock)}
                     disabled={line.quantity <= 1}
                   >
-                    −
+                    -
                   </button>
                   <span className="quantity-display" aria-label="Cantidad">
                     {line.quantity}
