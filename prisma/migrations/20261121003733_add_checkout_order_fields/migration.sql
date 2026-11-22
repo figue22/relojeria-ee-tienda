@@ -1,0 +1,10 @@
+-- AlterTable
+ALTER TABLE "Order"
+  ALTER COLUMN "customerAddress" DROP NOT NULL,
+  ADD COLUMN "customerCity" TEXT,
+  ADD COLUMN "customerDepartment" TEXT,
+  ADD COLUMN "observations" VARCHAR(300),
+  ADD COLUMN "shippingCost" DECIMAL(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN "shippingCostConfirmed" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "dataConsentAcceptedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN "paymentExpiresAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

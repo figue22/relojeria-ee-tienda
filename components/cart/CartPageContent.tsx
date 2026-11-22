@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -277,10 +277,11 @@ export function CartPageContent() {
           <span>{formatCOP(total)}</span>
         </p>
         <p className="admin-muted">Unidades: {units}</p>
-        <button type="button" className="add-to-cart-button cart-continue-btn" disabled>
+        <Link href="/checkout" className="add-to-cart-button cart-continue-btn cart-empty-link">
           Continuar con el pedido
-        </button>
+        </Link>
       </div>
     </section>
   );
 }
+

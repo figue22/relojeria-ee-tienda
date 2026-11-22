@@ -1311,3 +1311,207 @@ button {
     width: auto;
   }
 }
+
+/* Checkout (HU-16, HU-17) */
+.checkout-page {
+  display: grid;
+  gap: 18px;
+}
+
+.checkout-layout {
+  display: grid;
+  gap: 20px;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.checkout-section {
+  display: grid;
+  gap: 12px;
+}
+
+.checkout-section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.form-field label,
+.form-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+}
+
+.form-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.form-input.input-error {
+  border-color: #e7a3a3;
+}
+
+.form-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.field-error {
+  color: #e7a3a3;
+  font-size: 0.9rem;
+}
+
+.form-error-global {
+  color: #e7a3a3;
+  background: rgba(231, 163, 163, 0.08);
+  border: 1px solid #5a2f2f;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+
+.delivery-options {
+  display: grid;
+  gap: 10px;
+}
+
+.delivery-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  cursor: pointer;
+}
+
+.delivery-option input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.consent-label input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.checkout-submit {
+  max-width: none;
+}
+
+.checkout-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.checkout-summary-lines {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.checkout-summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.checkout-summary-line span:first-child {
+  min-width: 0;
+}
+
+.checkout-summary-line span:last-child {
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.checkout-summary-totals {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+/* Confirmación provisional (HU-18) */
+.confirmation-page {
+  display: grid;
+  gap: 18px;
+}
+
+.confirmation-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.confirmation-order-id {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.confirmation-whatsapp-btn {
+  max-width: 360px;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    align-items: start;
+  }
+
+  .checkout-form,
+  .checkout-summary,
+  .confirmation-card {
+    padding: 20px;
+  }
+}
