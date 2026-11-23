@@ -1,4 +1,4 @@
-# Memoria del proyecto
+﻿# Memoria del proyecto
 
 ## Estado actual
 - Sprint 0–3 y **Sprint 4 T1** (HU-15, spec 007, carrito persistente) completados y mergeados en `main` (hasta PR #37, `2a338d4`).
@@ -13,6 +13,7 @@
 - 008 T2–T6: `getDeliveryQuote` devuelve `{ok,quote|error}`; `createOrderFromCart` recalcula desde BD, descuenta stock en `$transaction` (`decrementColorStock`), guarda `Order`/`OrderItem` y expiración 3h, retorna ajustes/conflicto sin persistir; `submitOrder` sin PII en logs y genera URL WhatsApp.
 - 008 T7–T8: carrito → checkout habilitado con ítems, vacío redirige; formulario con validación/errores por campo y resumen dinámico; en éxito `clearCart` + confirmación provisional con reintento WhatsApp (URL reconstruida desde BD/`sessionStorage`).
 - 009 HU-06: filtros en servidor/Prisma (no filtrar en cliente); `CatalogBrowser` reemplaza `CatalogLoadMore`; opciones de color desde nombres distintos de productos activos, orden alfabético; búsqueda por nombre de producto o marca.
+- 010 HU-20/HU-23: confirmación por sesión opaca en cookie HttpOnly (URL limpia /pedido/confirmacion, sin token en URL). DTO público sin PII; WhatsApp por endpoint servidor /pedido/confirmacion/whatsapp. Correo respaldo admin post-persistencia Resend (RESEND_API_KEY, ADMIN_NOTIFICATION_EMAIL), best-effort/omisión si faltan env vars, sin PII en logs. Misma migración agregó fechas de estado y paidByAdminId para HU-19/22.
 - 005/006 vigentes: `Color @@unique([productId,name])`, stock atómico `lib/stock.ts`, carrito sin reserva solo `colorId`+cantidad, no vender/descontar agotados ni negativo, no romper RF-11.
 - Stack: Auth.js 5 beta, protección server-side; inactividad 10 min, lockout 30 min/5 intentos. `next/image` Cloudinary; tests `node --experimental-strip-types --test`. PowerShell: `npm.cmd`/`npx.cmd` (sin `&&`).
 
@@ -23,5 +24,8 @@
 - `getDeliveryQuote` devuelve `{ok,quote|error}` (no lanzar en casos esperados): usar `quoteResult.quote`. `DeliveryMethod` tipar con Prisma enum.
 
 ## Pendientes
-- Merge PR #38 (spec 008) si falta; luego revisar/merge PR de spec 009 (HU-06).
+- Verificación manual spec 010: URL limpia, cookie HttpOnly, sin sesión/otro navegador muestra no disponible, sin PII HTML, WhatsApp redirect, cancelado, correo/omisión/fallo no bloqueante; luego commit/PR Tema A.
+- Sprint 5 Tema B (HU-21/HU-22/HU-19) pendiente.
 - Cuentas/servicios (DB/Cloudinary/Resend/Vercel), checklist despliegue, contenido HU-30, textos legales definitivos (HU-29), dirección local final, política cancelación 3 h, `npm run admin:create`.
+
+

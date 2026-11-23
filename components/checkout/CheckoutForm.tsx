@@ -199,16 +199,9 @@ export function CheckoutForm() {
     try {
       const result = await submitOrder(input, items);
       if (result.ok) {
-        try {
-          sessionStorage.setItem(`relojeria-ee-last-whatsapp:${result.orderId}`, result.whatsappUrl);
-        } catch {
-          // ignore
-        }
         successRef.current = true;
         clearCart();
-        const confirmUrl = `/pedido/${result.orderId}/confirmacion`;
-        router.replace(confirmUrl);
-        window.location.assign(result.whatsappUrl);
+        router.replace("/pedido/confirmacion");
         return;
       }
 

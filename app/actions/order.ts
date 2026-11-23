@@ -5,10 +5,17 @@ import { validateCheckoutInput } from "@/lib/checkout/validation";
 import type { CheckoutFieldErrors, CheckoutInput } from "@/lib/checkout/validation";
 import { createOrderFromCart } from "@/lib/orders/create-order";
 import type { CartAdjustment } from "@/lib/orders/create-order";
-import { buildOrderWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp/order-message";
+// WhatsApp message is generated server-side in /pedido/confirmacion/whatsapp
+import { getDeliveryLabel, sendAdminOrderBackupEmail } from "@/lib/email/admin-order-backup";
+import { cookies } from "next/headers";
+import {
+  createOrderConfirmationSession,
+  getConfirmationSessionCookieOptions,
+  getConfirmationSessionExpiresAt,
+} from "@/lib/orders/confirmation-session";
 
 export type SubmitOrderResult =
-  | { ok: true; orderId: string; whatsappUrl: string }
+  | { ok: true; orderId: string }
   | { ok: false; kind: "field_errors"; fieldErrors: CheckoutFieldErrors }
   | {
       ok: false;
@@ -26,11 +33,7 @@ function getPaymentTimeoutHours(): number {
   return raw;
 }
 
-function getWhatsAppNumber(): string {
-  const value = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  if (typeof value === "string" && value.trim()) return value.trim();
-  return "573014133930";
-}
+// WhatsApp URL is generated server-side in /pedido/confirmacion/whatsapp
 
 export async function submitOrder(
   input: CheckoutInput,
@@ -75,25 +78,28 @@ export async function submitOrder(
     }
 
     const delivery = validation.value.delivery;
-    const message = buildOrderWhatsAppMessage({
+
+    const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+    void sendAdminOrderBackupEmail({
       orderId: result.orderId,
-      lines: result.lines,
-      subtotal: result.subtotal,
-      shippingCost: result.shippingCost,
-      shippingCostConfirmed: result.shippingCostConfirmed,
-      total: result.total,
-      deliveryMethod: delivery.method,
-      localDeliveryCity: delivery.method === "LOCAL_DELIVERY" ? delivery.city : null,
       customerName: validation.value.customerName,
       customerPhone: validation.value.customerPhone,
-      customerAddress: validation.value.customerAddress,
-      customerCity: validation.value.customerCity,
-      customerDepartment: validation.value.customerDepartment,
-      observations: validation.value.observations,
-    });
+      deliveryLabel: getDeliveryLabel({
+        deliveryMethod: delivery.method,
+        localDeliveryCity: delivery.method === "LOCAL_DELIVERY" ? delivery.city : null,
+        customerCity: validation.value.customerCity,
+        customerDepartment: validation.value.customerDepartment,
+      }),
+      lines: result.lines,
+      total: result.total,
+      adminOrderUrl: `${baseUrl}/admin/pedidos/${result.orderId}`,
+    }).catch(() => undefined);
 
-    const whatsappUrl = buildWhatsAppUrl(getWhatsAppNumber(), message);
-    return { ok: true, orderId: result.orderId, whatsappUrl };
+    const sessionExpiresAt = getConfirmationSessionExpiresAt(new Date(), result.paymentExpiresAt);
+    const sessionId = await createOrderConfirmationSession(prisma, result.orderId, sessionExpiresAt);
+    cookies().set("order_confirmation", sessionId, getConfirmationSessionCookieOptions(sessionExpiresAt));
+
+    return { ok: true, orderId: result.orderId };
   } catch {
     return {
       ok: false,
