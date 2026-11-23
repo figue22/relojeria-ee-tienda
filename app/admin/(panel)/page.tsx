@@ -12,6 +12,9 @@ export default function AdminHomePage() {
         <Link href="/admin/products" className="admin-button admin-link-button">
           Gestionar productos
         </Link>
+        <Link href="/admin/orders" className="admin-button admin-button-secondary admin-link-button">
+          Gestionar pedidos
+        </Link>
       </div>
     </section>
   );
