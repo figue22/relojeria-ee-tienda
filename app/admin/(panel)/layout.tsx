@@ -2,6 +2,8 @@
 import { redirect } from "next/navigation";
 import { signOut } from "@/lib/auth/auth";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { prisma } from "@/lib/db";
+import { countPendingPaymentOrders } from "@/lib/admin/orders";
 import { AdminInactivityGuard } from "./_components/AdminInactivityGuard";
 
 async function logoutAction() {
@@ -18,6 +20,7 @@ export default async function AdminPanelLayout({
   if (!session?.user) {
     redirect("/admin/login");
   }
+  const pendingPaymentCount = await countPendingPaymentOrders(prisma);
 
   return (
     <div className="admin-shell">
@@ -33,6 +36,9 @@ export default async function AdminPanelLayout({
             </Link>
             <Link href="/admin/products" className="admin-nav-link">
               Productos
+            </Link>
+            <Link href="/admin/orders" className="admin-nav-link">
+              Pedidos{pendingPaymentCount > 0 ? ` (${pendingPaymentCount})` : ""}
             </Link>
           </nav>
           <form action={logoutAction}>

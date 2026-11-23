@@ -6,8 +6,8 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-3 completados y mergeados en main (HU-01 a HU-05, HU-07 a HU-10, HU-12 a HU-14, HU-31). Sprint 4 T1 (HU-15, spec 007) mergeado en main (PR #37). Sprint 4 T2 (HU-16/17/18, spec 008) en PR #38 con verificación manual OK. Sprint 4 T3 (HU-06, búsqueda/filtros catálogo, spec 009) implementado y verificado manualmente en eat/sprint-4-hu06-busqueda-catalogo; pendiente PR.
-eat/sprint-4-hu06-busqueda-catalogo con lint/build/test en verde (101/101); pendiente verificación manual y PR.
+> **Estado:** Sprints 1-4 completados y mergeados en main (HU-01 a HU-18, HU-31). Sprint 5 completado en implementación local (Tema A HU-20/HU-23 spec 010 mergeado; Tema B HU-21/HU-22/HU-19 spec 011 en `feat/sprint-5-hu21-22-19-admin-pedidos`, verificación manual OK, pendiente PR).
+
 
  
 
