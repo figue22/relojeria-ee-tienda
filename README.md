@@ -1,4 +1,4 @@
-# Relojería EE: tienda en línea
+﻿# Relojería EE: tienda en línea
 
 
 
@@ -113,6 +113,11 @@ Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (
 
  
 
+
+## Estado funcional (Sprint 5 - HU-20/HU-23)
+
+- **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
+- **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
 ## Variables de entorno
 
  
@@ -308,3 +313,4 @@ El backlog completo está en el documento de proyecto, y las pantallas (móvil y
 Proyecto privado. Todos los derechos reservados por Relojería EE. 
 
  
+

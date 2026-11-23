@@ -2,6 +2,7 @@
 import { decrementColorStock } from "../stock.ts";
 import { getDeliveryQuote, type DeliverySelection } from "../delivery.ts";
 import type { NormalizedCheckout } from "../checkout/validation.ts";
+// session created in action layer
 
 export type CartOrderItemInput = {
   colorId: string;
