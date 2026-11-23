@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   getPageRange,
-  normalizePagination,
+  hasCatalogFilters,
   mergeUniqueById,
+  normalizeCatalogFilters,
+  normalizePagination,
+  normalizeSearchQuery,
 } from "../lib/catalog.ts";
 
 test("normalizePagination returns valid skip/take with defaults and limits", () => {
@@ -36,4 +39,34 @@ test("mergeUniqueById appends new items without duplicates by id", () => {
     { id: "2", name: "B" },
     { id: "3", name: "C" },
   ]);
+});
+
+test("normalizeSearchQuery trims and treats empty/non-string as no query", () => {
+  assert.equal(normalizeSearchQuery("  Rolex  Submariner  "), "Rolex Submariner");
+  assert.equal(normalizeSearchQuery("   "), "");
+  assert.equal(normalizeSearchQuery(""), "");
+  assert.equal(normalizeSearchQuery(null), "");
+  assert.equal(normalizeSearchQuery(undefined), "");
+  assert.equal(normalizeSearchQuery(123), "");
+});
+
+test("normalizeCatalogFilters normalizes fields and ignores invalid values", () => {
+  assert.deepEqual(normalizeCatalogFilters({ q: "  casio  ", brandId: " b1 ", color: "  Azul  " }), {
+    q: "casio",
+    brandId: "b1",
+    color: "Azul",
+  });
+  assert.deepEqual(normalizeCatalogFilters({ q: " ", brandId: null, color: 1 }), {
+    q: "",
+    brandId: "",
+    color: "",
+  });
+  assert.deepEqual(normalizeCatalogFilters(), { q: "", brandId: "", color: "" });
+});
+
+test("hasCatalogFilters detects active criteria", () => {
+  assert.equal(hasCatalogFilters({ q: "", brandId: "", color: "" }), false);
+  assert.equal(hasCatalogFilters({ q: "rolex", brandId: "", color: "" }), true);
+  assert.equal(hasCatalogFilters({ q: "", brandId: "b1", color: "" }), true);
+  assert.equal(hasCatalogFilters({ q: "", brandId: "", color: "Negro" }), true);
 });
