@@ -1,11 +1,13 @@
-import { getActiveProductsPage } from "@/lib/products";
-import { CatalogLoadMore } from "@/components/catalog/CatalogLoadMore";
-import { EmptyCatalog } from "@/components/catalog/EmptyCatalog";
+import { getActiveProductsPage, getCatalogFilterOptions } from "@/lib/products";
+import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const page = await getActiveProductsPage({ skip: 0 });
+  const [page, filterOptions] = await Promise.all([
+    getActiveProductsPage({ skip: 0 }),
+    getCatalogFilterOptions(),
+  ]);
 
   return (
     <section className="catalog-page">
@@ -18,17 +20,14 @@ export default async function Home() {
         </div>
       </div>
 
-      {page.items.length === 0 ? (
-        <EmptyCatalog />
-      ) : (
-        <div className="catalog-content">
-          <CatalogLoadMore
-            initialProducts={page.items}
-            initialHasMore={page.hasMore}
-            initialNextSkip={page.nextSkip}
-          />
-        </div>
-      )}
+      <div className="catalog-content">
+        <CatalogBrowser
+          initialProducts={page.items}
+          initialHasMore={page.hasMore}
+          initialNextSkip={page.nextSkip}
+          filterOptions={filterOptions}
+        />
+      </div>
     </section>
   );
 }

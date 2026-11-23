@@ -1,3 +1,31 @@
+export type CatalogFilters = {
+  q: string;
+  brandId: string;
+  color: string;
+};
+
+export type CatalogFiltersInput = Partial<Record<keyof CatalogFilters, unknown>>;
+
+export function normalizeSearchQuery(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const q = value.trim().replace(/\s+/g, " ");
+  return q;
+}
+
+export function normalizeCatalogFilters(input?: CatalogFiltersInput): CatalogFilters {
+  const brandId = typeof input?.brandId === "string" ? input.brandId.trim() : "";
+  const color = typeof input?.color === "string" ? input.color.trim().replace(/\s+/g, " ") : "";
+  return {
+    q: normalizeSearchQuery(input?.q),
+    brandId,
+    color,
+  };
+}
+
+export function hasCatalogFilters(filters: CatalogFilters): boolean {
+  return Boolean(filters.q || filters.brandId || filters.color);
+}
+
 export function normalizePagination({
   skip = 0,
   take,

@@ -1,5 +1,6 @@
 import { prisma } from "./db.ts";
-import { normalizePagination } from "./catalog.ts";
+import { normalizeCatalogFilters, normalizePagination } from "./catalog.ts";
+import type { CatalogFiltersInput } from "./catalog.ts";
 
 export const CATALOG_PAGE_SIZE = 8;
 
@@ -34,18 +35,78 @@ export type ProductDetail = {
   colors: ProductDetailColor[];
 };
 
+export type CatalogFilterOptions = {
+  brands: Array<{ id: string; name: string }>;
+  colors: string[];
+};
+
+export async function getCatalogFilterOptions(): Promise<CatalogFilterOptions> {
+  const [brands, colorRows] = await Promise.all([
+    prisma.brand.findMany({
+      where: { products: { some: { active: true } } },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.color.findMany({
+      where: { product: { active: true } },
+      select: { name: true },
+      distinct: ["name"],
+    }),
+  ]);
+
+  const seen = new Set<string>();
+  const colors: string[] = [];
+  for (const row of colorRows) {
+    const name = row.name.trim();
+    if (!name) continue;
+    const key = name.toLocaleLowerCase("es-CO");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    colors.push(name);
+  }
+  colors.sort((a, b) => a.localeCompare(b, "es-CO", { sensitivity: "base" }));
+
+  return { brands, colors };
+}
+
 export async function getActiveProductsPage(params?: {
   skip?: number;
   take?: number;
+  filters?: CatalogFiltersInput;
 }): Promise<CatalogPage> {
   const { skip, take } = normalizePagination({
     skip: params?.skip ?? 0,
     take: params?.take,
     pageSize: CATALOG_PAGE_SIZE,
   });
+  const filters = normalizeCatalogFilters(params?.filters);
+  const where: {
+    active: boolean;
+    brandId?: string;
+    colors?: { some: { name: string } };
+    AND?: Array<{
+      OR: Array<
+        | { name: { contains: string; mode: "insensitive" } }
+        | { brand: { name: { contains: string; mode: "insensitive" } } }
+      >;
+    }>;
+  } = { active: true };
+
+  if (filters.q) {
+    where.AND = [
+      {
+        OR: [
+          { name: { contains: filters.q, mode: "insensitive" } },
+          { brand: { name: { contains: filters.q, mode: "insensitive" } } },
+        ],
+      },
+    ];
+  }
+  if (filters.brandId) where.brandId = filters.brandId;
+  if (filters.color) where.colors = { some: { name: filters.color } };
 
   const rows = await prisma.product.findMany({
-    where: { active: true },
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip,
     take: take + 1,
