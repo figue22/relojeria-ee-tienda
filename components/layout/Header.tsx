@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
@@ -26,7 +27,15 @@ export function Header() {
         </button>
 
         <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
-          {site.name}
+          <Image
+            src="/images/logoRelojeriaEE.png"
+            alt=""
+            width={36}
+            height={44}
+            className="brand-logo"
+            priority
+          />
+          <span>{site.name}</span>
         </Link>
 
         <nav
