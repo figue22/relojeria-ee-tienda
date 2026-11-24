@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getActiveProductsPage, getCatalogFilterOptions } from "@/lib/products";
 import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
 
@@ -11,12 +12,24 @@ export default async function Home() {
 
   return (
     <section className="catalog-page">
-      <div className="catalog-intro">
-        <div className="catalog-intro-text">
-          <h1 className="catalog-title">Encuentra tu reloj</h1>
-          <p className="catalog-subtitle">
-            Cerca de 170 referencias de 16 marcas
-          </p>
+      <div className="catalog-hero-media" aria-hidden="true">
+        <Image
+          src="/images/QuienesSomos.jpeg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="catalog-hero-image"
+        />
+        <div className="catalog-hero-overlay">
+          <div className="catalog-intro">
+            <p className="catalog-eyebrow">Relojería EE</p>
+            <h1 className="catalog-title">Encuentra tu reloj</h1>
+            <p className="catalog-subtitle">
+              Cerca de 170 referencias de 16 marcas, con asesoría y confianza
+              en cada compra.
+            </p>
+          </div>
         </div>
       </div>
 

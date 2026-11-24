@@ -25,9 +25,12 @@ export function ProductCard({ product }: Props) {
           <p className="product-brand">{product.brandName}</p>
           <h3 className="product-name">{product.name}</h3>
           <p className="product-price">{formatCOP(product.price)}</p>
-          {product.isOutOfStock ? (
-            <p className="product-status-agotado">Agotado</p>
-          ) : null}
+          <p
+            className={`product-status-agotado${product.isOutOfStock ? "" : " is-hidden"}`}
+            aria-hidden={product.isOutOfStock ? undefined : true}
+          >
+            Agotado
+          </p>
         </div>
       </article>
     </Link>
