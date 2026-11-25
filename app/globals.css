@@ -1312,6 +1312,104 @@ button {
   gap: 18px;
 }
 
+.about-page {
+  display: grid;
+  gap: 18px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.about-title {
+  font-size: 1.8rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.about-hero {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-alt);
+}
+
+.about-hero-image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.about-intro,
+.about-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.about-intro h2,
+.about-card h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.about-intro p,
+.about-card p {
+  line-height: 1.6;
+}
+
+.about-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.about-contact-grid,
+.about-delivery-list {
+  display: grid;
+  gap: 8px;
+}
+
+.about-contact-grid a {
+  color: var(--accent);
+}
+
+.about-delivery-list h3 {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.about-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.about-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (min-width: 720px) {
+  .about-hero {
+    min-height: 320px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+}
+
 .cart-title {
   font-size: 1.8rem;
   line-height: 1.2;
