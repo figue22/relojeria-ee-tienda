@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Documentar los flujos críticos cubiertos por pruebas automáticas, cómo ejecutar la suite y qué pruebas dependen de base de datos. Este plan acompaña a HU-26 y a la constitución del proyecto: lint, compilación y pruebas se ejecutan en CI antes de fusionar en `main`.
+Documentar los flujos críticos cubiertos por pruebas automáticas, cómo ejecutar la suite y qué pruebas dependen de base de datos. Este plan acompaña a HU-26, HU-29 y a la constitución del proyecto: lint, compilación y pruebas se ejecutan en CI antes de fusionar en `main`.
 
 ## Comandos
 
@@ -27,6 +27,7 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 | Seguridad | `tests/auth-*.test.mjs`, `tests/security-rate-limit.test.mjs`, `tests/order-rate-limit.integration.test.mjs` | Parcial | Sesión, inactividad, bloqueo, hash de contraseñas, rate limit y acceso admin. |
 | Correo y WhatsApp | `tests/admin-order-email.test.mjs`, `tests/customer-shipping-email.test.mjs`, `tests/whatsapp-message.test.mjs`, `tests/shipping-whatsapp.test.mjs` | No | Correo best-effort sin PII en logs y mensajes/enlaces `wa.me` con pedido, entrega y guía. |
 | Catálogo y productos | `tests/catalog.test.mjs`, `tests/catalog-inactive-product.test.mjs`, `tests/product-validation.test.mjs`, `tests/product-image-validation.test.mjs`, `tests/admin-brands*.test.mjs`, `tests/admin-color-validation.test.mjs` | Parcial | Paginación, búsqueda, filtros, visibilidad, validación de productos, imágenes y marcas. |
+| Contenido legal | `tests/legal-content.test.mjs` | No | Cuatro secciones y anclas, regla de garantía literal, COP, Ley 1480/2011, Ley 1581/2012, sin texto provisional y enlace del checkout a `#datos-personales`. |
 
 ## Criterio de omisión
 
@@ -43,7 +44,7 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 
 ## Resultado de ejecución
 
-- Ejecutado el 2026-11-25 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto, `npm.cmd test` 160/160 (0 fallos, 0 omitidas, 0 canceladas, 0 todo).
+- Ejecutado el 2026-11-25 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto, `npm.cmd test` 166/166 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), tras agregar seis pruebas de contenido legal de HU-29.
 - Sin `DATABASE_URL`, las pruebas con `PrismaClient` o `lib/db.ts` usan `skip: !hasDb && "DATABASE_URL no configurada"`; se verificó la guarda en los diez archivos de integración.
 - CI confirmado el 2026-11-25 en PR #47: dos ejecuciones de `lint-build-test` en verde (1m29s y 1m21s).
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.
