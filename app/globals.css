@@ -221,6 +221,7 @@ button {
   max-width: 24rem;
 }
 .footer-inner {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   background: var(--surface);
