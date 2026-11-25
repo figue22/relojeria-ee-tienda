@@ -1,8 +1,8 @@
 ﻿# Memoria del proyecto
 
 ## Estado actual
-- Sprints 1-4 mergeados en `main`. Sprint 5 Tema A (HU-20, HU-23, spec 010) mergeado en `main`.
-- **Sprint 5 Tema B** (HU-21, HU-22, HU-19, spec 011) implementado y verificado manualmente en `feat/sprint-5-hu21-22-19-admin-pedidos`; pendiente commit/PR. Bugfix: `SHIPPED -> DELIVERED` permitido (antes bloqueado por guarda/UI); spec RF-13, tasks y test actualizados.
+- Sprints 1-5 y HU-11 mergeados en `main`.
+- **Sprint 6 HU-27 (spec 013, `feat/sprint-6-hu27-seguridad`)**: implementada. `docs/seguridad.md` con checklist/evidencia; rate limit activo 5 pedidos/hora/IP en creación de pedido (`OrderRateLimitHit`, hash HMAC no reversible, ventana rodante 60 min, antes de efectos persistentes). Lint/build/test OK (133/133); pendiente verificación manual/PR.
 
 ## Sprint 5 - Tema A (HU-20, HU-23)
 - Confirmación segura: sesión opaca en cookie `HttpOnly` (`Secure` prod, `SameSite=Lax`, `Path=/pedido/confirmacion`, TTL `min(2h,paymentExpiresAt)`), URL limpia `/pedido/confirmacion`, sin token/ID sesión en URL ni PII en HTML. WhatsApp por `GET /pedido/confirmacion/whatsapp` (servidor). Correo respaldo admin Resend best-effort (`RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`), omite si faltan env vars, fallo no afecta pedido.
