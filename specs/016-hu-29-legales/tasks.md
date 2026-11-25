@@ -1,6 +1,6 @@
 # Tareas 016 — HU-29: Publicación de páginas legales
 
-Estado: aprobado; T1-T7 completadas; T8 pendiente de PR
+Estado: aprobado; T1-T8 completadas; PR #49 mergeado en `64b9f02` con revisión legal final pendiente
 
 - [x] **T1. Base y contrato.** DoD
   - Hecho cuando: rama `feat/sprint-6-hu29-legales` creada desde `main`; spec 016 aprobada con garantía entregada por el negocio y decisión de una sola página con anclas; plan/tasks creados; MEMORY.md refleja HU-29 en curso.
@@ -23,5 +23,5 @@ Estado: aprobado; T1-T7 completadas; T8 pendiente de PR
 - [x] **T7. Alineación documental.** DoD, RNF-05
   - Hecho cuando: `README.md`, `AGENTS.md` y `MEMORY.md` reflejan HU-29 implementada pero con revisión legal final pendiente antes de cierre definitivo; se registran las fuentes del contenido y la decisión de una sola página con anclas.
 
-- [ ] **T8. PR y merge.** DoD
-  - Hecho cuando: PR revisado y mergeado a `main` sin `opencode.json`, `Docs_Proyecto/Planeacion/imagenes/` ni archivos ajenos; el merge queda documentado en tasks/MEMORY.
+- [x] **T8. PR y merge.** DoD
+  - Hecho cuando: PR #49 revisado y mergeado a `main` en `64b9f02` sin `opencode.json`, `Docs_Proyecto/Planeacion/imagenes/` ni archivos ajenos; la revisión legal final queda registrada como pendiente en spec/MEMORY.

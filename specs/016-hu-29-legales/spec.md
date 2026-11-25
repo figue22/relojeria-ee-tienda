@@ -1,6 +1,6 @@
 # Spec 016 — HU-29: Publicación de páginas legales
 
-Estado: aprobada; implementada; pendiente de revisión legal final antes de cierre comercial/legal.
+Estado: aprobada; mergeada en `main` vía PR #49; pendiente de revisión legal final antes de cierre comercial/legal.
 
 ## Contexto y objetivo
 
