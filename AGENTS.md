@@ -9,7 +9,7 @@ Guía operativa para agentes. **Debe mantenerse siempre alineada con el backlog 
 - Ante conflicto o decisión nueva del cliente: **no asumir**; actualizar la planeación vigente, `README.md` y este archivo en el mismo PR/cambio.
 
 ## Estado y alcance
-- **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 (marcas), HU-25 (PR #46), HU-26 (PR #47, pruebas/CI) y HU-27 (seguridad/rate limit) mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente; pendiente HU-24. Sprint 7 pendiente. No ampliar alcance fuera del MVP/sprint sin priorizarlo en el backlog.
+- **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 (marcas), HU-25 (PR #46), HU-26 (PR #47, pruebas/CI) y HU-27 (seguridad/rate limit) mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 implementada y pendiente de PR; dirección, horario, presentación, foto y Facebook confirmados. No ampliar alcance fuera del MVP/sprint sin priorizarlo en el backlog.
 - **MVP (cliente):** catálogo ~170 relojes de 16 marcas con paginación, búsqueda y filtros por marca y color; detalle con selector de color y disponibilidad por variante; carrito; checkout con datos de envío y aceptación de tratamiento de datos; confirmación con nº de pedido y botón para reenviar por WhatsApp; páginas “Quiénes somos” y legales (garantía, términos, datos personales).
 - **MVP (admin):** login seguro; CRUD de productos (imagen, marca, descripción, precio) y colores con stock; gestión de marcas; gestión de pedidos con tiempo restante para pagar (3 h), cambio de estado y registro de guía solo para Interrapidísimo (la entrega elegida por el cliente no se modifica).
 - **Fuera del MVP:** pasarela de pagos en línea, cuentas/historial de clientes, cupones, reseñas, facturación electrónica, API WhatsApp Business, integración/seguimiento automático con transportadoras, reportes, múltiples administradores.
@@ -47,7 +47,7 @@ dejarlo en la memoria.
 - Seguir convenciones existentes del repo; no asumir librerías ausentes. No agregar comentarios salvo solicitud. Responsive desde 360 px.
 
 ## Plan y backlog (referencia)
-- **Sprints (2 semanas, 125 pts):** S0 preparación; S1 base técnica y catálogo (HU-01,02,03,04); S2 auth admin, publicación y detalle con colores (HU-05,07,08,09); S3 stock por color y carrito (HU-10,12,31,13,14); S4 búsqueda, checkout y WhatsApp (HU-06,15,16,17,18); S5 confirmación y gestión de pedidos (HU-19,20,21,22,23); S6 correos, marcas, pruebas/seguridad/legal (HU-24,25,11,26,27,29); S7 producción y “Quiénes somos” (HU-28,30).
+- **Sprints (2 semanas, 125 pts):** S0 preparación; S1 base técnica y catálogo (HU-01,02,03,04); S2 auth admin, publicación y detalle con colores (HU-05,07,08,09); S3 stock por color y carrito (HU-10,12,31,13,14); S4 búsqueda, checkout y WhatsApp (HU-06,15,16,17,18); S5 confirmación y gestión de pedidos (HU-19,20,21,22,23); S6 correos, marcas, pruebas/seguridad/legal (HU-24 descartada; 25,11,26,27,29); S7 producción y “Quiénes somos” (HU-28,30).
 - Antes de implementar, leer y cumplir los **criterios de aceptación** de la HU correspondiente en el Documento de Proyecto.
 
 ## Flujo de trabajo y calidad
@@ -61,10 +61,9 @@ dejarlo en la memoria.
 - Contraseñas cifradas, rutas `/admin` protegidas, validación de entradas, HTTPS. Imágenes: solo JPG/PNG/WebP con tamaño máximo.
 
 ## Pendientes conocidos (no inventar)
-- Dirección, horario y texto de presentación para “Quiénes somos”/footer (pregunta 13, Sprint 0).
 - Cuentas/servicios y checklist de despliegue pendientes (Sprint 0).
 - Cancelación por impago: manual vs automática a las 3 h (propuesta: manual).
-- Dominio/remitente verificado opcional (habilita correos a clientes, HU-24/HU-25). Sin él, no enviar correo a cliente; WhatsApp sigue siendo el canal operativo. Falta definir nombre/configuración final del remitente verificado (`CUSTOMER_EMAIL_FROM`, propuesto). Campos obligatorios checkout (propuesta: nombre, teléfono, dirección; correo opcional).
+- Dominio/remitente verificado opcional (habilita el correo de despacho implementado en HU-25). Sin él, no enviar correo a cliente; WhatsApp sigue siendo el canal operativo. Falta definir nombre/configuración final del remitente verificado (`CUSTOMER_EMAIL_FROM`, propuesto). Campos obligatorios checkout (propuesta: nombre, teléfono, dirección; correo opcional).
 - RUT/cámara de comercio sin fecha (bloquea pasarela futura).
 
 ## Mantener alineación
