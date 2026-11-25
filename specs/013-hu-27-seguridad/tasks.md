@@ -17,11 +17,11 @@ Estado: aprobado
 - [x] **T5. Checklist de seguridad y evidencia.** RF-01,02,04,05,06,07, RNF-01,05
   - Hecho cuando: docs/seguridad.md cubre accesos admin, validación checkout, secretos/env, límites subida, datos personales/pagos, rate limit implementado, logs/PII, dependencias/config y hallazgos con evidencia y estado.
 
-- [x] **T6. Verificación, docs finales y PR.** DoD, RNF-06
-  - Hecho cuando: 
+- [ ] **T6. Verificación, docs finales y PR.** DoD, RNF-06`n  - Hecho cuando: `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd test` en verde; README/MEMORY/spec/plan/tasks actualizados; verificación manual registrada; PR creado sin `opencode.json` ni archivos ajenos.
 pm.cmd run lint, 
 pm.cmd run build, 
 pm.cmd test en verde; README/MEMORY/spec/plan/tasks actualizados; verificación manual registrada; PR creado sin opencode.json ni archivos ajenos.
+
 
 
 
