@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="footer-feature" aria-hidden="true">
         <Image
-          src="/images/Imagen1.jpeg"
+          src="/images/Imagen5.jpeg"
           alt=""
           fill
           sizes="100vw"

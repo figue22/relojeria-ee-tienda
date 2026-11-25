@@ -192,7 +192,7 @@ button {
 
 .footer-feature-image {
   object-fit: cover;
-  object-position: center;
+  object-position: center 70%;
 }
 
 .footer-feature-overlay {
@@ -837,8 +837,24 @@ button {
 }
 
 .admin-inline-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  background: transparent;
   color: var(--accent);
-  font-size: 0.95rem;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.admin-inline-link:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(201, 168, 76, 0.08);
 }
 
 .admin-image-preview {
