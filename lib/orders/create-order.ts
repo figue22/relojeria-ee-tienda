@@ -34,7 +34,7 @@ export type CreateOrderResult =
     }
   | {
       ok: false;
-      reason: "cart_empty" | "invalid_delivery" | "cart_adjustments" | "stock_conflict";
+      reason: "cart_empty" | "invalid_checkout" | "invalid_delivery" | "cart_adjustments" | "stock_conflict";
       adjustedItems?: CartAdjustment[];
       message?: string;
     };
@@ -144,6 +144,13 @@ export async function createOrderFromCart(
   const items = normalizeCartItems(params.cartItems);
   if (items.length === 0) {
     return { ok: false, reason: "cart_empty", message: "Tu carrito está vacío." };
+  }
+  if (params.checkout.dataConsentAccepted !== true) {
+    return {
+      ok: false,
+      reason: "invalid_checkout",
+      message: "Debes aceptar la política de tratamiento de datos.",
+    };
   }
 
   const colorIds = items.map((i) => i.colorId);

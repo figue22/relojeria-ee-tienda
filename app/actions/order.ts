@@ -73,6 +73,15 @@ export async function submitOrder(
           message: result.message ?? "Tu carrito está vacío.",
         };
       }
+      if (result.reason === "invalid_checkout") {
+        return {
+          ok: false,
+          kind: "field_errors",
+          fieldErrors: {
+            dataConsentAccepted: result.message ?? "Debes aceptar la política de tratamiento de datos.",
+          },
+        };
+      }
       if (result.reason === "invalid_delivery") {
         return {
           ok: false,

@@ -136,3 +136,34 @@ test(
     }
   },
 );
+
+test(
+  "stock operations reject zero, negative and fractional amounts",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_invalid`;
+    let ids;
+    try {
+      ids = await createFixture(prisma, suffix, 5);
+      for (const amount of [0, -1, 1.5]) {
+        await assert.rejects(
+          decrementColorStock(prisma, ids.colorId, amount),
+          /INVALID_STOCK_AMOUNT/
+        );
+        await assert.rejects(
+          incrementColorStock(prisma, ids.colorId, amount),
+          /INVALID_STOCK_AMOUNT/
+        );
+      }
+      const color = await prisma.color.findUnique({
+        where: { id: ids.colorId },
+        select: { stock: true },
+      });
+      assert.equal(color?.stock, 5);
+    } finally {
+      await cleanup(prisma, ids);
+      await prisma.$disconnect();
+    }
+  },
+);

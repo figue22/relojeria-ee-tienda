@@ -1,6 +1,6 @@
 # Spec 014 — HU-25: Registro de entrega y correo al cliente
 
-Estado: aprobada e implementada; pendiente PR/merge
+Estado: implementada y mergeada (PR #46)
 
 ## Contexto y objetivo
 

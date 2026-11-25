@@ -28,6 +28,14 @@ export function addCartItem(
   const requested = Math.max(0, Math.floor(params.quantity));
   const index = items.findIndex((item) => item.colorId === colorId);
 
+  if (stock <= 0) {
+    return {
+      items: items.filter((item) => item.colorId !== colorId),
+      addedQuantity: 0,
+      limited: requested > 0,
+    };
+  }
+
   if (index === -1) {
     const nextQuantity = Math.min(requested, stock);
     const addedQuantity = nextQuantity;
@@ -62,6 +70,19 @@ export function updateCartItemQuantity(
   return items.map((item) =>
     item.colorId === colorId ? { ...item, quantity: clamped } : item
   );
+}
+
+export function reconcileCartItems(
+  items: CartStoredItem[],
+  stockByColorId: Record<string, number>
+): CartStoredItem[] {
+  return items.flatMap((item) => {
+    const rawStock = stockByColorId[item.colorId];
+    const stock = Math.max(0, Math.floor(Number.isFinite(rawStock) ? rawStock : 0));
+    if (stock <= 0) return [];
+    const quantity = Math.min(Math.max(1, Math.floor(item.quantity)), stock);
+    return [{ colorId: item.colorId, quantity }];
+  });
 }
 
 export function removeCartItem(

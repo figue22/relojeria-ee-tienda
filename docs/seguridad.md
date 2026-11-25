@@ -91,6 +91,12 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - Integración DB probada: transición `IN_PREPARATION -> SHIPPED` sin cambiar `deliveryMethod`, corrección de guía en `SHIPPED` sin cambiar `shippedAt`, rechazo en entrega local/recogida y estados finales, y una sola transición aplicada en concurrencia.
 - UI validada visualmente: modal de guía solo para Interrapidísimo; mensajes de acciones se limpian a los 5 segundos o al cambiar de pedido; enlace de WhatsApp permanece mientras el pedido esté `SHIPPED`.
 - Correo best-effort probado con config ausente, destinatario ausente, fallo de `fetchFn` y envío correcto; logs solo con `orderId`/status.
+
+## Verificación HU-26 (2026-11-25)
+
+- Ejecutado: `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd test` (160/160 en verde, 0 omitidas).
+- CI actualizado con Node 24, PostgreSQL temporal, migraciones y suite completa; ver `docs/plan-de-pruebas.md`.
+- `createOrderFromCart` valida consentimiento de datos antes de consultar BD y crear pedido; delivery inválido sigue rechazándose sin persistir pedido.
 - Enlace de WhatsApp probado con teléfono de 10 y 12 dígitos; mensaje incluye pedido, entrega y guía.
 
 ## Hallazgos pendientes

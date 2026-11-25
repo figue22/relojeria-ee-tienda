@@ -9,7 +9,7 @@ Guía operativa para agentes. **Debe mantenerse siempre alineada con el backlog 
 - Ante conflicto o decisión nueva del cliente: **no asumir**; actualizar la planeación vigente, `README.md` y este archivo en el mismo PR/cambio.
 
 ## Estado y alcance
-- **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 (marcas) y HU-27 (seguridad/rate limit) mergeados; HU-25 implementada y verificada en rama, pendiente de PR; pendientes HU-24, HU-26 y HU-29. Sprint 7 pendiente. No ampliar alcance fuera del MVP/sprint sin priorizarlo en el backlog.
+- **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 (marcas), HU-25 (PR #46) y HU-27 (seguridad/rate limit) mergeados; HU-26 implementada con PR pendiente; pendientes HU-24 y HU-29. Sprint 7 pendiente. No ampliar alcance fuera del MVP/sprint sin priorizarlo en el backlog.
 - **MVP (cliente):** catálogo ~170 relojes de 16 marcas con paginación, búsqueda y filtros por marca y color; detalle con selector de color y disponibilidad por variante; carrito; checkout con datos de envío y aceptación de tratamiento de datos; confirmación con nº de pedido y botón para reenviar por WhatsApp; páginas “Quiénes somos” y legales (garantía, términos, datos personales).
 - **MVP (admin):** login seguro; CRUD de productos (imagen, marca, descripción, precio) y colores con stock; gestión de marcas; gestión de pedidos con tiempo restante para pagar (3 h), cambio de estado y registro de guía solo para Interrapidísimo (la entrega elegida por el cliente no se modifica).
 - **Fuera del MVP:** pasarela de pagos en línea, cuentas/historial de clientes, cupones, reseñas, facturación electrónica, API WhatsApp Business, integración/seguimiento automático con transportadoras, reportes, múltiples administradores.
@@ -54,7 +54,7 @@ dejarlo en la memoria.
 - **Ramas:** `main` estable (solo vía PR, convención del equipo). `feat/HU-XX-descripcion`, `fix/descripcion`. Commits Conventional Commits. Enlazar HU-XX en PRs.
 - **DoD:** criterios cumplidos, PR revisada/fusionada, pruebas en lógica crítica (precios, stock, permisos/pedidos), funciona en móvil/escritorio, sin secretos expuestos, verificada en entorno de pruebas, docs afectadas actualizadas.
 - **Comandos (HU-01/Sprint 1):** `dev`, `build`, `start`, `lint`, `test` según `package.json`/README. Ejecutar lint/typecheck/tests relevantes cuando existan; no asumir framework.
-- **CI (HU-01):** lint y compilación en cada push.
+- **CI (HU-01/HU-26):** lint, compilación y suite completa de pruebas en cada push/PR; Node 24, PostgreSQL temporal y `npx prisma migrate deploy` antes de `npm test`. No fusionar si hay pruebas omitidas en CI.
 
 ## Seguridad y configuración
 - Secretos solo en `.env` (nunca versionado). Ver `.env.example`: `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `PAYMENT_TIMEOUT_HOURS`, credenciales de imágenes, `RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`.
