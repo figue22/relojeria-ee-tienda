@@ -1,6 +1,6 @@
 ﻿# Spec 013 — HU-27: Revisión de seguridad antes de publicar
 
-Estado: implementada (pendiente verificación manual/PR)
+Estado: implementada y verificada funcionalmente (PR #45 mergeado; pendiente validación visual en navegador)
 
 ## Contexto y objetivo
 

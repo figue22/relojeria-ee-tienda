@@ -872,6 +872,13 @@ button {
   font-size: 0.85rem;
 }
 
+.admin-shipping-notice {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 4px 0 10px;
+}
+
 @media (min-width: 768px) {
   .admin-header-inner,
   .admin-main {

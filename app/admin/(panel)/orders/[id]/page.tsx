@@ -9,6 +9,7 @@ import {
   getAllowedNextStatus,
   isOrderPaymentExpired,
 } from "@/lib/admin/orders";
+import { buildShippingWhatsAppUrlForOrder } from "@/lib/whatsapp/shipping-message";
 import { OrderStatusActions } from "../_components/OrderStatusActions";
 
 function formatDate(date: Date | null) {
@@ -35,6 +36,15 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
   const now = new Date();
   const expired = order.status === "PENDING_PAYMENT" && isOrderPaymentExpired(order.paymentExpiresAt, now);
   const nextStatus = getAllowedNextStatus(order.status);
+  const shippingWhatsappUrl = buildShippingWhatsAppUrlForOrder({
+    status: order.status,
+    orderId: order.id,
+    customerPhone: order.customerPhone,
+    deliveryMethod: order.deliveryMethod,
+    customerCity: order.customerCity,
+    customerDepartment: order.customerDepartment,
+    shippingGuide: order.shippingGuide,
+  });
   const timeline = [
     { label: "Creado", date: order.createdAt },
     { label: "Pagado", date: order.paidAt },
@@ -66,6 +76,7 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
         <section className="admin-fieldset">
           <legend>Entrega</legend>
           <p>{deliveryLabel(order.deliveryMethod)}</p>
+          {order.shippingGuide ? <p><strong>Guía:</strong> {order.shippingGuide}</p> : null}
           {order.customerAddress ? <p>{order.customerAddress}</p> : null}
           {order.customerCity || order.customerDepartment ? <p className="admin-muted">{[order.customerCity, order.customerDepartment].filter(Boolean).join(", ")}</p> : null}
           {order.observations ? <p className="admin-muted">Observaciones: {order.observations}</p> : null}
@@ -106,12 +117,16 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
         </section>
 
         <OrderStatusActions
+          key={order.id}
           orderId={order.id}
           status={order.status}
           totalAmount={order.totalAmount}
           shippingCostConfirmed={order.shippingCostConfirmed}
           expired={expired}
           nextStatus={nextStatus}
+          deliveryMethod={order.deliveryMethod}
+          shippingGuide={order.shippingGuide}
+          shippingWhatsappUrl={shippingWhatsappUrl}
         />
       </div>
     </section>

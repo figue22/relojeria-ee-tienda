@@ -1,6 +1,6 @@
 ﻿# Plan 013 — HU-27: Revisión de seguridad antes de publicar
 
-Estado: aprobado
+Estado: aprobado e implementado (PR #45 mergeado)
 
 ## 1) Resumen técnico
 

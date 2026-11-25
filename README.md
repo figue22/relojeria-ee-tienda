@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-4 completados y mergeados en main (HU-01 a HU-18, HU-31). Sprint 5 completado en implementación local (Tema A HU-20/HU-23 spec 010 mergeado; Tema B HU-21/HU-22/HU-19 spec 011 en `feat/sprint-5-hu21-22-19-admin-pedidos`, verificación manual OK, pendiente PR).
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 y HU-27 mergeados; HU-25 implementada y verificada, pendiente de PR; pendientes HU-24, HU-26 y HU-29. Sprint 7 pendiente (HU-28, HU-30).
 
 
  
@@ -35,7 +35,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 - Gestionar marcas.
 
-- Ver pedidos, el tiempo restante para pagar (3 horas), cambiar su estado y registrar la guía de envío (opcional).
+- Ver pedidos, el tiempo restante para pagar (3 horas) y cambiar su estado. HU-25 agrega el registro de guía solo para Interrapidísimo (la entrega elegida por el cliente no se cambia), un enlace de WhatsApp prellenado que permanece mientras el pedido esté enviado y correo best-effort cuando haya remitente verificado.
 
 **Fuera del MVP:** pasarela de pagos en línea, cuentas de clientes, cupones, reseñas, facturación electrónica, mensajes automáticos con la API de WhatsApp Business.
 
@@ -114,7 +114,7 @@ Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (
  
 
 
-## Estado funcional (Sprint 5 - HU-20/HU-23)
+## Estado funcional (Sprint 5 - HU-20/HU-23; Sprint 6 - HU-11/HU-27)
 
 - **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
 - **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
