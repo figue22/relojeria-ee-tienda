@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente; pendiente HU-24. Sprint 7 pendiente (HU-28, HU-30).
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado. Sprint 7 pendiente (HU-28, HU-30).
 
 
  
@@ -289,7 +289,7 @@ docs: actualiza el README
 
 | 5 | Confirmación y gestión de pedidos | HU-19, 20, 21, 22, 23 |
 
-| 6 | Correos, marcas, pruebas y textos legales | HU-24, 25, 11, 26, 27, 29 |
+| 6 | Correos, marcas, pruebas y textos legales | HU-24 descartada; 25, 11, 26, 27, 29 |
 
 | 7 | Salida a producción y «Quiénes somos» | HU-28, 30 |
 
