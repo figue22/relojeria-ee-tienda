@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11 y HU-27 mergeados; HU-25 implementada y verificada, pendiente de PR; pendientes HU-24, HU-26 y HU-29. Sprint 7 pendiente (HU-28, HU-30).
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46) y HU-27 mergeados; HU-26 implementada con PR pendiente; pendientes HU-24 y HU-29. Sprint 7 pendiente (HU-28, HU-30).
 
 
  
@@ -109,7 +109,9 @@ El seed carga marcas y productos de ejemplo (activos e inactivos, con colores y 
 
 
 
-Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (`node --test`), `admin:create` (crea/actualiza el administrador inicial) y `products:backfill-colors` (asigna color "Único" con stock 0 a productos sin colores; idempotente, HU-31/RF-03). Para entornos existentes con productos sin colores, ejecutar tras aplicar migraciones: `npm run products:backfill-colors`.
+Scripts disponibles en `package.json`: `dev`, `build`, `start`, `lint`, `test` (`node --test`, ejecución serial), `admin:create` (crea/actualiza el administrador inicial) y `products:backfill-colors` (asigna color "Único" con stock 0 a productos sin colores; idempotente, HU-31/RF-03). Para entornos existentes con productos sin colores, ejecutar tras aplicar migraciones: `npm run products:backfill-colors`.
+
+CI (`.github/workflows/ci.yml`) usa Node 24, levanta PostgreSQL temporal, aplica `npx prisma migrate deploy` y ejecuta `lint`, `build` y `test` en cada push/PR. Las pruebas de integración se omiten explícitamente solo cuando no hay `DATABASE_URL`; en CI deben aparecer siempre ejecutadas. Ver inventario y resultado en `docs/plan-de-pruebas.md`.
 
  
 
@@ -145,6 +147,8 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 | `RESEND_API_KEY` | Envío de correos |
 
 | `ADMIN_NOTIFICATION_EMAIL` | Correo que recibe el aviso de respaldo de cada pedido nuevo |
+
+| `CUSTOMER_EMAIL_FROM` | Remitente verificado opcional para correos al cliente (HU-25); sin él, WhatsApp es el canal operativo |
 
 
 
@@ -256,7 +260,7 @@ docs: actualiza el README
 
  
 
-**Pull Requests:** describen la historia, enlazan su ID (HU-XX) y se fusionan solo si el CI pasa.
+**Pull Requests:** describen la historia, enlazan su ID (HU-XX) y se fusionan solo si el CI pasa con lint, build y suite completa de pruebas.
 
  
 

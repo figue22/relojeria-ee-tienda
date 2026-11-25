@@ -1,10 +1,12 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
+import { parseStoredCart, serializeCart } from "../lib/cart-storage.ts";
 import {
   addCartItem,
   calculateCartTotal,
   calculateLineSubtotal,
   countCartUnits,
+  reconcileCartItems,
   removeCartItem,
   updateCartItemQuantity,
 } from "../lib/cart.ts";
@@ -113,4 +115,35 @@ test("calculateLineSubtotal and calculateCartTotal compute totals in COP", () =>
     399000
   );
   assert.equal(calculateCartTotal([]), 0);
+});
+
+test("addCartItem removes an existing line when available stock is zero", () => {
+  const result = addCartItem([{ colorId: "c1", quantity: 2 }], {
+    colorId: "c1",
+    quantity: 1,
+    availableStock: 0,
+  });
+  assert.deepEqual(result.items, []);
+  assert.equal(result.addedQuantity, 0);
+  assert.equal(result.limited, true);
+});
+
+test("reconcileCartItems clamps hydrated items to current stock and removes unavailable colors", () => {
+  const now = 1_700_000_000_000;
+  const raw = serializeCart(
+    [
+      { colorId: "c1", quantity: 5 },
+      { colorId: "c2", quantity: 2 },
+      { colorId: "c3", quantity: 1 },
+    ],
+    now
+  );
+  const parsed = parseStoredCart(raw, now);
+  assert.equal(parsed.status, "ok");
+  if (parsed.status !== "ok") return;
+
+  assert.deepEqual(
+    reconcileCartItems(parsed.items, { c1: 3, c2: 0 }),
+    [{ colorId: "c1", quantity: 3 }]
+  );
 });

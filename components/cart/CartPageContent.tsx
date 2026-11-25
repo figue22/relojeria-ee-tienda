@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getCartVariants } from "@/app/actions/cart";
 import type { CartVariantState } from "@/app/actions/cart";
 import { useCart } from "@/components/cart/CartProvider";
-import { calculateCartTotal, calculateLineSubtotal, countCartUnits } from "@/lib/cart";
+import { calculateCartTotal, calculateLineSubtotal, countCartUnits, reconcileCartItems } from "@/lib/cart";
 import type { CartStoredItem } from "@/lib/cart";
 import { formatCOP } from "@/lib/format";
 
@@ -27,7 +27,11 @@ function buildDisplay(
 ): { lines: CartLine[]; notices: string[]; nextItems: CartStoredItem[] } {
   const notices: string[] = [];
   const lines: CartLine[] = [];
-  const nextItems: CartStoredItem[] = [];
+  const stockByColorId: Record<string, number> = {};
+
+  for (const [colorId, variant] of Object.entries(variants)) {
+    stockByColorId[colorId] = variant.available ? variant.stock : 0;
+  }
 
   for (const item of items) {
     const v = variants[item.colorId];
@@ -53,7 +57,6 @@ function buildDisplay(
       notices.push(`${productName} (${colorName}) ya no está disponible y se quitó del carrito.`);
       continue;
     }
-    nextItems.push({ colorId: item.colorId, quantity });
     lines.push({
       colorId: item.colorId,
       quantity,
@@ -65,7 +68,7 @@ function buildDisplay(
       price,
     });
   }
-  return { lines, notices, nextItems };
+  return { lines, notices, nextItems: reconcileCartItems(items, stockByColorId) };
 }
 
 function toItemsKey(items: CartStoredItem[]): string {

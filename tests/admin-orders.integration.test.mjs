@@ -52,6 +52,23 @@ async function createFixture(prisma, suffix) {
   return { brandId: brand.id, productId: product.id, colorId: color.id };
 }
 
+async function createMultiColorFixture(prisma, suffix) {
+  const brand = await prisma.brand.create({ data: { name: `Marca Multi ${suffix}` } });
+  const product = await prisma.product.create({
+    data: {
+      name: `Producto Multi ${suffix}`,
+      description: "desc",
+      price: 100000,
+      imageUrl: "https://placehold.co/600x600/png?text=Multi",
+      active: true,
+      brandId: brand.id,
+    },
+  });
+  const a = await prisma.color.create({ data: { name: "Negro", stock: 5, productId: product.id } });
+  const b = await prisma.color.create({ data: { name: "Plata", stock: 5, productId: product.id } });
+  return { brandId: brand.id, productId: product.id, colors: { a: a.id, b: b.id } };
+}
+
 async function cleanup(prisma, fixture, orderIds = []) {
   if (orderIds.length > 0) {
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
@@ -161,6 +178,49 @@ test("Interrapidisimo cannot advance to shipped without guide", { skip: !hasDb &
     assert.equal(result.reason, "invalid_guide");
     const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
     assert.equal(order?.status, "IN_PREPARATION");
+  } finally {
+    await cleanup(prisma, fixture, orderId ? [orderId] : []);
+    await prisma.$disconnect();
+  }
+});
+
+test("canceling an order restocks every color/variant", { skip: !hasDb && "DATABASE_URL no configurada" }, async () => {
+  const prisma = new PrismaClient();
+  const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_multi`;
+  let fixture; let orderId;
+  try {
+    fixture = await createMultiColorFixture(prisma, suffix);
+    const created = await createOrderFromCart(prisma, {
+      cartItems: [
+        { colorId: fixture.colors.a, quantity: 2 },
+        { colorId: fixture.colors.b, quantity: 1 },
+      ],
+      checkout: checkout(),
+      now: new Date("2026-11-23T12:00:00.000Z"),
+    });
+    assert.equal(created.ok, true);
+    orderId = created.orderId;
+
+    const beforeCancel = await prisma.color.findMany({
+      where: { id: { in: [fixture.colors.a, fixture.colors.b] } },
+      select: { id: true, stock: true },
+    });
+    assert.deepEqual(
+      beforeCancel.map((c) => c.stock).sort((x, y) => x - y),
+      [3, 4]
+    );
+
+    const cancel = await cancelAdminOrder(prisma, { orderId, now: new Date("2026-11-23T12:30:00.000Z") });
+    assert.equal(cancel.ok, true);
+
+    const afterCancel = await prisma.color.findMany({
+      where: { id: { in: [fixture.colors.a, fixture.colors.b] } },
+      select: { id: true, stock: true },
+    });
+    assert.deepEqual(
+      afterCancel.map((c) => c.stock).sort((x, y) => x - y),
+      [5, 5]
+    );
   } finally {
     await cleanup(prisma, fixture, orderId ? [orderId] : []);
     await prisma.$disconnect();

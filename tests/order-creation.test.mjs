@@ -141,6 +141,159 @@ test(
 );
 
 test(
+  "recalculates prices from DB after a product price change",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_price`;
+    let fixture;
+    let orderId;
+    try {
+      fixture = await createFixture(prisma, suffix, { a: { name: "Rojo", stock: 4 } });
+      await prisma.product.update({
+        where: { id: fixture.productId },
+        data: { price: 150000 },
+      });
+      const result = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.a.id, quantity: 2 }],
+        checkout: storePickupCheckout(),
+        now: new Date("2026-11-21T12:00:00.000Z"),
+      });
+      assert.equal(result.ok, true);
+      orderId = result.orderId;
+      assert.equal(result.subtotal, 300000);
+      assert.equal(result.total, 300000);
+
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+      assert.equal(Number(order.items[0].unitPrice), 150000);
+      assert.equal(Number(order.totalAmount), 300000);
+    } finally {
+      await cleanupFixture(prisma, fixture, orderId ? [orderId] : []);
+      await prisma.$disconnect();
+    }
+  }
+);
+
+test(
+  "rejects checkout without data consent",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_consent`;
+    let fixture;
+    try {
+      fixture = await createFixture(prisma, suffix, { a: { name: "Verde", stock: 3 } });
+      const result = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.a.id, quantity: 1 }],
+        checkout: storePickupCheckout({ dataConsentAccepted: false }),
+        now: new Date("2026-11-21T12:00:00.000Z"),
+      });
+      assert.equal(result.ok, false);
+      assert.equal(result.reason, "invalid_checkout");
+      const orderCount = await prisma.order.count({
+        where: { items: { some: { productId: fixture.productId } } },
+      });
+      assert.equal(orderCount, 0);
+    } finally {
+      await cleanupFixture(prisma, fixture, []);
+      await prisma.$disconnect();
+    }
+  }
+);
+
+test(
+  "rejects invalid delivery without creating an order",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_delivery`;
+    let fixture;
+    try {
+      fixture = await createFixture(prisma, suffix, { a: { name: "Azul", stock: 3 } });
+      const result = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.a.id, quantity: 1 }],
+        checkout: storePickupCheckout({ delivery: { method: "UNKNOWN" } }),
+        now: new Date("2026-11-21T12:00:00.000Z"),
+      });
+      assert.equal(result.ok, false);
+      assert.equal(result.reason, "invalid_delivery");
+      const orderCount = await prisma.order.count({
+        where: { items: { some: { productId: fixture.productId } } },
+      });
+      assert.equal(orderCount, 0);
+    } finally {
+      await cleanupFixture(prisma, fixture, []);
+      await prisma.$disconnect();
+    }
+  }
+);
+
+test(
+  "applies confirmed Manizales delivery cost and unconfirmed Interrapidisimo quote",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_shipping`;
+    let fixture;
+    const orderIds = [];
+    try {
+      fixture = await createFixture(prisma, suffix, {
+        a: { name: "Negro", stock: 6 },
+        b: { name: "Plata", stock: 6 },
+      });
+      const now = new Date("2026-11-21T12:00:00.000Z");
+
+      const local = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.a.id, quantity: 2 }],
+        checkout: storePickupCheckout({
+          delivery: { method: "LOCAL_DELIVERY", city: "MANIZALES" },
+          customerAddress: "Calle 1 # 2-3",
+          customerCity: "MANIZALES",
+          customerDepartment: "CALDAS",
+        }),
+        now,
+      });
+      assert.equal(local.ok, true);
+      orderIds.push(local.orderId);
+      assert.equal(local.subtotal, 240000);
+      assert.equal(local.shippingCost, 6000);
+      assert.equal(local.shippingCostConfirmed, true);
+      assert.equal(local.total, 246000);
+
+      const inter = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.b.id, quantity: 2 }],
+        checkout: storePickupCheckout({
+          delivery: { method: "INTERRAPIDISIMO" },
+          customerAddress: "Carrera 4 # 5-6",
+          customerCity: "Bogotá",
+          customerDepartment: "BOGOTÁ",
+        }),
+        now,
+      });
+      assert.equal(inter.ok, true);
+      orderIds.push(inter.orderId);
+      assert.equal(inter.shippingCost, 0);
+      assert.equal(inter.shippingCostConfirmed, false);
+      assert.equal(inter.total, 240000);
+
+      const localOrder = await prisma.order.findUnique({ where: { id: local.orderId } });
+      const interOrder = await prisma.order.findUnique({ where: { id: inter.orderId } });
+      assert.equal(localOrder.deliveryMethod, "LOCAL_DELIVERY");
+      assert.equal(localOrder.customerCity, "MANIZALES");
+      assert.equal(interOrder.deliveryMethod, "INTERRAPIDISIMO");
+      assert.equal(interOrder.customerCity, "Bogotá");
+      assert.equal(interOrder.shippingCostConfirmed, false);
+    } finally {
+      await cleanupFixture(prisma, fixture, orderIds);
+      await prisma.$disconnect();
+    }
+  }
+);
+
+test(
   "rejects insufficient stock without creating order or decrementing",
   { skip: !hasDb && "DATABASE_URL no configurada" },
   async () => {

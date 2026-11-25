@@ -1,6 +1,6 @@
 # Tareas 014 — HU-25: Registro de entrega y correo al cliente
 
-Estado: segundo ajuste aprobado por el cliente implementado, verificado y validado visualmente; queda PR/merge
+Estado: segundo ajuste aprobado por el cliente implementado, verificado, validado visualmente y mergeado en `main` vía PR #46
 
 - [x] **T1. Base y contrato.** RF-01–12
   - Hecho cuando: rama `feat/sprint-6-hu25-entrega-correo` creada desde `main` actualizado; spec/plan/tasks 014 aprobados; MEMORY.md indica HU-25 en curso.
@@ -31,5 +31,5 @@ Estado: segundo ajuste aprobado por el cliente implementado, verificado y valida
 
 - [x] **T10. Integración y verificación.** RF-03,04,05,05b,07b,10,11, RNF-05,07, DoD
   - Hecho cuando: `tests/shipping-registration.integration.test.mjs` cubre transición sin cambiar `deliveryMethod`, corrección, doble envío concurrente, estados finales y rechazo en entrega local/recogida; `tests/admin-orders.integration.test.mjs` cubre el rechazo de dominio a `SHIPPED` sin guía en Interrapidísimo; `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run build` en verde; validación visual del modal solo para Interrapidísimo, mensaje temporal y enlace persistente registrada.
-- [ ] **T11. PR y merge.** DoD
-  - Hecho cuando: PR revisado y mergeado a `main` sin `opencode.json` ni archivos ajenos.
+- [x] **T11. PR y merge.** DoD
+  - Hecho cuando: PR #46 revisado y mergeado a `main` sin `opencode.json` ni archivos ajenos.

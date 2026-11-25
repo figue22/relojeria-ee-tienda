@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test",
+    "test": "node --experimental-strip-types --test --test-concurrency=1",
     "admin:create": "node scripts/create-admin.mjs",
     "products:backfill-colors": "node scripts/backfill-unique-colors.mjs"
   },
