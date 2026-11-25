@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; pendientes HU-24 y HU-29. Sprint 7 pendiente (HU-28, HU-30).
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 implementada con revisión legal final pendiente; pendiente HU-24. Sprint 7 pendiente (HU-28, HU-30).
 
 
  
@@ -116,10 +116,11 @@ CI (`.github/workflows/ci.yml`) usa Node 24, levanta PostgreSQL temporal, aplica
  
 
 
-## Estado funcional (Sprint 5 - HU-20/HU-23; Sprint 6 - HU-11/HU-26/HU-27)
+## Estado funcional (Sprint 5 - HU-20/HU-23; Sprint 6 - HU-11/HU-26/HU-27/HU-29)
 
 - **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
 - **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
+- **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad está propuesta con referencia a Ley 1480/2011 y Ley 1581/2012; queda pendiente la revisión legal final antes de cerrar la HU.
 ## Variables de entorno
 
  

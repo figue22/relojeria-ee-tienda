@@ -1318,6 +1318,37 @@ button {
   font-weight: 600;
 }
 
+.legal-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legal-layout {
+  display: grid;
+  gap: 14px;
+  max-width: 900px;
+}
+
+.legal-section {
+  scroll-margin-top: 96px;
+  display: grid;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.legal-section h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.legal-section p {
+  line-height: 1.6;
+}
+
 .cart-lines {
   display: grid;
   gap: 14px;

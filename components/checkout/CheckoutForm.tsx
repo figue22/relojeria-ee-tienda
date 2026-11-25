@@ -16,6 +16,7 @@ import {
   type LocalDeliveryCity,
 } from "@/lib/delivery.ts";
 import { formatCOP } from "@/lib/format";
+import { LEGAL_DATA_URL } from "@/lib/legal-content";
 
 type CartLine = {
   colorId: string;
@@ -484,7 +485,7 @@ export function CheckoutForm() {
               />
               <span>
                 Acepto la{" "}
-                <a href="/legales" target="_blank" rel="noopener noreferrer" className="admin-inline-link">
+                <a href={LEGAL_DATA_URL} target="_blank" rel="noopener noreferrer" className="admin-inline-link">
                   Política de tratamiento de datos personales
                 </a>
                 . *
