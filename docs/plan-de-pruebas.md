@@ -45,5 +45,5 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 
 - Ejecutado el 2026-11-25 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto, `npm.cmd test` 160/160 (0 fallos, 0 omitidas, 0 canceladas, 0 todo).
 - Sin `DATABASE_URL`, las pruebas con `PrismaClient` o `lib/db.ts` usan `skip: !hasDb && "DATABASE_URL no configurada"`; se verificó la guarda en los diez archivos de integración.
-- En CI queda pendiente la confirmación del primer workflow tras abrir el PR de HU-26.
+- CI confirmado el 2026-11-25 en PR #47: dos ejecuciones de `lint-build-test` en verde (1m29s y 1m21s).
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.

@@ -1,6 +1,6 @@
 # Tareas 015 — HU-26: Pruebas automáticas de flujos críticos
 
-Estado: aprobado; T1-T9 completadas; T10 pendiente de aprobación
+Estado: aprobado; T1-T9 completadas; T10 PR #47 abierto con CI en verde; merge pendiente
 
 - [x] **T1. Base y contrato.** DoD
   - Hecho cuando: rama `feat/sprint-6-hu26-pruebas-ci` creada desde `main`; spec 015 aprobada con decisión de PostgreSQL temporal en CI; plan/tasks creados; MEMORY.md refleja HU-26 en curso.
