@@ -102,6 +102,14 @@ model OrderConfirmationSession {
   @@index([expiresAt])
 }
 
+model OrderRateLimitHit {
+  id        String   @id @default(cuid())
+  keyHash   String
+  createdAt DateTime @default(now())
+
+  @@index([keyHash, createdAt])
+}
+
 model OrderItem {
   id        String  @id @default(cuid())
   quantity  Int

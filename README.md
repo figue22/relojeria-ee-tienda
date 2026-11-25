@@ -296,15 +296,12 @@ El backlog completo está en el documento de proyecto, y las pantallas (móvil y
 
 ## Seguridad
 
- 
-
-- Los secretos van solo en variables de entorno, nunca en el código.
-
-- Contraseñas cifradas, rutas de `/admin` protegidas y validación de todas las entradas.
-
+- Los secretos van solo en variables de entorno, nunca en el código. Ver `.env.example`.
+- Contraseñas cifradas, rutas de `/admin` protegidas y validación de todas las entradas en servidor.
 - La tienda no recibe ni guarda datos de tarjetas.
-
-- Subida de imágenes limitada a JPG, PNG y WebP, con tamaño máximo.
+- Subida de imágenes limitada a JPG, PNG y WebP, con tamaño máximo de 5 MB.
+- Creación de pedidos limitada a 5 por hora por IP (ventana rodante, sin IP en texto plano).
+- Checklist y evidencia: `docs/seguridad.md` (HU-27).
 
 ## Licencia
 
@@ -313,4 +310,5 @@ El backlog completo está en el documento de proyecto, y las pantallas (móvil y
 Proyecto privado. Todos los derechos reservados por Relojería EE. 
 
  
+
 
