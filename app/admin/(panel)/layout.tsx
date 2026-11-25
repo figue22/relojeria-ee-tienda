@@ -37,6 +37,9 @@ export default async function AdminPanelLayout({
             <Link href="/admin/products" className="admin-nav-link">
               Productos
             </Link>
+            <Link href="/admin/brands" className="admin-nav-link">
+              Marcas
+            </Link>
             <Link href="/admin/orders" className="admin-nav-link">
               Pedidos{pendingPaymentCount > 0 ? ` (${pendingPaymentCount})` : ""}
             </Link>
