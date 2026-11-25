@@ -1,5 +1,6 @@
-﻿import type { OrderStatus, Prisma, PrismaClient } from "@prisma/client";
+﻿import type { DeliveryMethod, OrderStatus, Prisma, PrismaClient } from "@prisma/client";
 import { getPageRange } from "../catalog.ts";
+import { validateShippingGuideRegistration } from "./shipping.ts";
 
 export const ADMIN_ORDERS_PAGE_SIZE = 20;
 
@@ -62,6 +63,7 @@ export type AdminOrderDetail = {
   customerEmail: string | null;
   observations: string | null;
   deliveryMethod: "STORE_PICKUP" | "LOCAL_DELIVERY" | "INTERRAPIDISIMO";
+  shippingGuide: string | null;
   shippingCost: number;
   shippingCostConfirmed: boolean;
   totalAmount: number;
@@ -82,17 +84,21 @@ export type AdminOrderDetail = {
   }>;
 };
 
+export type AdminOrderActionReason =
+  | "not_found"
+  | "invalid_transition"
+  | "conflict"
+  | "invalid_shipping_cost"
+  | "invalid_guide"
+  | "guide_not_allowed"
+  | "already_applied"
+  | "cannot_modify";
+
 export type AdminOrderActionResult =
   | { ok: true }
   | {
       ok: false;
-      reason:
-        | "not_found"
-        | "invalid_transition"
-        | "conflict"
-        | "invalid_shipping_cost"
-        | "already_applied"
-        | "cannot_modify";
+      reason: AdminOrderActionReason;
       message: string;
       currentStatus?: OrderStatus;
     };
@@ -282,6 +288,7 @@ export async function getAdminOrderDetail(
     customerEmail: row.customerEmail,
     observations: row.observations,
     deliveryMethod: row.deliveryMethod,
+    shippingGuide: row.shippingGuide,
     shippingCost: Number(row.shippingCost),
     shippingCostConfirmed: row.shippingCostConfirmed,
     totalAmount: Number(row.totalAmount),
@@ -410,7 +417,10 @@ export async function advanceAdminOrderStatus(
   params: { orderId: string; nextStatus: OrderStatus; now?: Date },
 ): Promise<AdminOrderActionResult> {
   const now = params.now ?? new Date();
-  const existing = await db.order.findUnique({ where: { id: params.orderId }, select: { status: true } });
+  const existing = await db.order.findUnique({
+    where: { id: params.orderId },
+    select: { status: true, deliveryMethod: true, shippingGuide: true },
+  });
   if (!existing) return { ok: false, reason: "not_found", message: "Pedido no encontrado." };
   if (params.nextStatus === "CANCELED") {
     return { ok: false, reason: "invalid_transition", currentStatus: existing.status, message: "Usa la acción de cancelar pedido." };
@@ -428,6 +438,18 @@ export async function advanceAdminOrderStatus(
   }
   if (existing.status === "CANCELED" || existing.status === "DELIVERED") {
     return { ok: false, reason: "cannot_modify", currentStatus: existing.status, message: "Este pedido no se puede modificar." };
+  }
+  if (
+    params.nextStatus === "SHIPPED" &&
+    existing.deliveryMethod === "INTERRAPIDISIMO" &&
+    !existing.shippingGuide?.trim()
+  ) {
+    return {
+      ok: false,
+      reason: "invalid_guide",
+      currentStatus: existing.status,
+      message: "Este pedido requiere registrar la guía de Interrapidísimo antes de marcarlo como enviado.",
+    };
   }
 
   const timestampField = getStatusTimestampField(params.nextStatus);
@@ -449,6 +471,120 @@ export async function advanceAdminOrderStatus(
     return conflictResult(current.status);
   }
   return { ok: true };
+}
+
+export type ShippingRecordOrder = {
+  id: string;
+  status: OrderStatus;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  customerCity: string | null;
+  customerDepartment: string | null;
+  deliveryMethod: DeliveryMethod;
+  shippingGuide: string | null;
+  shippedAt: Date | null;
+};
+
+export type RecordShippingResult =
+  | { ok: true; transitioned: boolean; order: ShippingRecordOrder }
+  | {
+      ok: false;
+      reason: AdminOrderActionReason;
+      message: string;
+      currentStatus?: OrderStatus;
+    };
+
+export async function recordShippingRegistration(
+  db: PrismaClient,
+  params: { orderId: string; guide?: unknown; now?: Date },
+): Promise<RecordShippingResult> {
+  const existing = await db.order.findUnique({
+    where: { id: params.orderId },
+    select: {
+      status: true,
+      deliveryMethod: true,
+      customerName: true,
+      customerPhone: true,
+      customerEmail: true,
+      customerCity: true,
+      customerDepartment: true,
+      shippedAt: true,
+    },
+  });
+  if (!existing) return { ok: false, reason: "not_found", message: "Pedido no encontrado." };
+  if (existing.status === "CANCELED" || existing.status === "DELIVERED") {
+    return {
+      ok: false,
+      reason: "cannot_modify",
+      currentStatus: existing.status,
+      message: "Este pedido ya no se puede modificar.",
+    };
+  }
+  if (existing.status !== "IN_PREPARATION" && existing.status !== "SHIPPED") {
+    return {
+      ok: false,
+      reason: "invalid_transition",
+      currentStatus: existing.status,
+      message: "Solo se puede registrar el despacho en preparación o enviado.",
+    };
+  }
+
+  const validation = validateShippingGuideRegistration({
+    deliveryMethod: existing.deliveryMethod,
+    guide: params.guide,
+  });
+  if (!validation.ok) {
+    return { ok: false, reason: validation.reason, message: validation.message };
+  }
+
+  const transitioned = existing.status === "IN_PREPARATION";
+  const now = params.now ?? new Date();
+  const data: Prisma.OrderUpdateManyMutationInput = {
+    shippingGuide: validation.value.shippingGuide,
+  };
+  if (transitioned) {
+    data.status = "SHIPPED";
+    data.shippedAt = now;
+  }
+
+  const updated = await db.order.updateMany({
+    where: { id: params.orderId, status: existing.status },
+    data,
+  });
+  if (updated.count !== 1) {
+    const current = await db.order.findUnique({
+      where: { id: params.orderId },
+      select: { status: true },
+    });
+    if (!current) return { ok: false, reason: "not_found", message: "Pedido no encontrado." };
+    if (current.status === existing.status) {
+      return { ok: false, reason: "conflict", currentStatus: current.status, message: "No se pudo guardar. Intenta de nuevo." };
+    }
+    return {
+      ok: false,
+      reason: "conflict",
+      currentStatus: current.status,
+      message: "El pedido cambió desde tu última vista. Actualiza la página para ver el estado actual.",
+    };
+  }
+
+  return {
+    ok: true,
+    transitioned,
+    order: {
+      id: params.orderId,
+      status: transitioned ? "SHIPPED" : existing.status,
+      customerName: existing.customerName,
+      customerPhone: existing.customerPhone,
+      customerEmail: existing.customerEmail,
+      customerCity: existing.customerCity,
+      customerDepartment: existing.customerDepartment,
+      deliveryMethod: existing.deliveryMethod,
+      shippingGuide: validation.value.shippingGuide,
+      shippedAt: transitioned ? now : existing.shippedAt,
+    },
+  };
 }
 
 export async function cancelAdminOrder(

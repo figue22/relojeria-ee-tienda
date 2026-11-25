@@ -1,8 +1,9 @@
 ﻿# Memoria del proyecto
 
 ## Estado actual
-- Sprints 1-5 y HU-11 mergeados en `main`.
-- **Sprint 6 HU-27 (spec 013, `feat/sprint-6-hu27-seguridad`)**: implementada. `docs/seguridad.md` con checklist/evidencia; rate limit activo 5 pedidos/hora/IP en creación de pedido (`OrderRateLimitHit`, hash HMAC no reversible, ventana rodante 60 min, antes de efectos persistentes). Lint/build/test OK (133/133); pendiente verificación manual/PR.
+- Sprints 1-5 mergeados en `main`. Sprint 6: HU-11 (PR #43), ajustes UI (PR #44) y HU-27 (PR #45) mergeados; HU-25 implementada y verificada en rama, pendiente de PR; pendientes HU-24, HU-26 y HU-29.
+- **HU-27 cerrada**: `docs/seguridad.md` con checklist/evidencia; rate limit 5 pedidos/hora/IP en creación de pedido (`OrderRateLimitHit`, HMAC no reversible, ventana rodante 60 min, antes de efectos persistentes). Verificación funcional backend/BD OK (5 permitidos, 6º bloqueado sin pedido/stock/correo); lint/build/test OK (133/133). Falta validación visual en navegador si se exige DoD estricto.
+- **HU-25 implementada**: rama `feat/sprint-6-hu25-entrega-correo`; spec/plan/tasks 014 aprobados. Entrega elegida en checkout es fija; solo Interrapidísimo muestra modal de guía en `IN_PREPARATION`/`SHIPPED`, sin cambiar `deliveryMethod`; correo best-effort solo al pasar a `SHIPPED` con remitente verificado; sin dominio se ofrece enlace `wa.me` prellenado al cliente para que el admin lo envíe manualmente y permanece mientras el estado sea `SHIPPED`. Mensajes de acciones se limpian a los 5 s o al cambiar de pedido; el enlace no depende del mensaje. No hay API de WhatsApp Business. Tests 152/152, lint/build OK; validación visual confirmada; pendiente PR/merge.
 
 ## Sprint 5 - Tema A (HU-20, HU-23)
 - Confirmación segura: sesión opaca en cookie `HttpOnly` (`Secure` prod, `SameSite=Lax`, `Path=/pedido/confirmacion`, TTL `min(2h,paymentExpiresAt)`), URL limpia `/pedido/confirmacion`, sin token/ID sesión en URL ni PII en HTML. WhatsApp por `GET /pedido/confirmacion/whatsapp` (servidor). Correo respaldo admin Resend best-effort (`RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`), omite si faltan env vars, fallo no afecta pedido.
@@ -25,5 +26,6 @@
 - Migraciones: evitar BOM/drift; imports TS en `node --test --experimental-strip-types` pueden requerir `.ts`. `getDeliveryQuote` devuelve `{ok,quote|error}`.
 
 ## Pendientes
-- Verificación manual spec 011 (lista/detalle/filtros/vencido/WhatsApp/transiciones/envío por confirmar/cancelar repone stock/concurrencia 2 pestañas/sin sesión), luego commit/PR Tema B.
+- HU-25: queda resolver nombre/configuración final de `CUSTOMER_EMAIL_FROM` si el negocio aún no tiene dominio verificado. El aviso al cliente se cubre con enlace WhatsApp prellenado sin API.
+- Verificación visual pendiente: HU-27 en navegador y HU-11/UI ya mergeadas (si el equipo la exige para DoD).
 - Cuentas/servicios (DB/Cloudinary/Resend/Vercel), checklist despliegue, contenido HU-30, textos legales definitivos HU-29, dirección local final, política cancelación 3 h, `npm run admin:create`.

@@ -1,35 +1,38 @@
 ﻿# Checklist de seguridad (HU-27)
 
-Estado: revisión MVP previa a publicación  
-Fecha: 2026-11-25  
+Estado: revisión MVP completada funcionalmente; queda validación visual en navegador
+Fecha: 2026-11-25
 Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedidos, privacidad/logs y configuración.
 
 ## Resumen
 
 | Control | Estado | Evidencia | Hallazgos / acción |
 |---|---|---|---|
-| Accesos admin server-side | Cumple | middleware.ts, lib/auth/require-admin.ts, acciones pp/admin/(panel)/**/actions.ts usan equireAdmin() | Middleware es primera barrera; la autorización real vive en servidor. |
-| Validación checkout en servidor | Cumple | lib/checkout/validation.ts, pp/actions/order.ts | Rechaza datos inválidos antes de crear pedido. |
-| Rate limit creación de pedidos | Cumple | lib/security/rate-limit.ts, lib/orders/order-rate-limit.ts, pp/actions/order.ts, prisma/schema.prisma (OrderRateLimitHit) | 5 pedidos/hora/IP, ventana rodante 60 min, hash HMAC no reversible, sin IP en texto plano. |
-| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/storage/images.ts, pp/admin/(panel)/products/actions.ts | JPG/PNG/WebP, máx 5 MB, validado en servidor. |
+| Accesos admin server-side | Cumple | middleware.ts, lib/auth/require-admin.ts, acciones app/admin/(panel)/**/actions.ts usan requireAdmin() | Middleware es primera barrera; la autorización real vive en servidor. |
+| Validación checkout en servidor | Cumple | lib/checkout/validation.ts, app/actions/order.ts | Rechaza datos inválidos antes de crear pedido. |
+| Rate limit creación de pedidos | Cumple | lib/security/rate-limit.ts, lib/orders/order-rate-limit.ts, app/actions/order.ts, prisma/schema.prisma (OrderRateLimitHit) | 5 pedidos/hora/IP, ventana rodante 60 min, hash HMAC no reversible, sin IP en texto plano. |
+| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts | JPG/PNG/WebP, máx 5 MB, validado en servidor. |
+| Registro de despacho HU-25 | Cumple | lib/admin/shipping.ts, lib/admin/orders.ts, app/admin/(panel)/orders/actions.ts | Acción admin en servidor; valida guía; `updateMany` condicionado; no cambia precios ni stock. |
+| Correo/WhatsApp al cliente | Cumple con configuración opcional | lib/email/customer-shipping-email.ts, lib/whatsapp/shipping-message.ts | Sin dominio verificado se omite correo y se ofrece enlace `wa.me`; logs sin PII. |
 | Secretos y configuración | Cumple | .env.example, .gitignore ignora .env*, no secretos hardcodeados en código revisado | Mantener secretos solo en entorno/Vercel. |
 | Datos de pago | Cumple (MVP) | Spec/README/AGENTS: sin pasarela; no se solicitan datos de tarjeta | No almacenar ni registrar datos de tarjeta/cuenta. |
-| Logs y PII | Cumple con observación | lib/email/admin-order-backup.ts loguea orderId y status en warning | No loguear PII/secrets/tokens; evitar payloads completos. |
+| Logs y PII | Cumple con observación | lib/email/admin-order-backup.ts, lib/email/customer-shipping-email.ts | Solo orderId/status en warnings; no registrar PII/secrets/tokens ni payloads completos. |
 | Dependencias/config despliegue | Pendiente operativo | package.json, CI/lint/build/test | Ejecutar auditoría de dependencias y revisar headers/CSP/HSTS antes de producción final. |
 
 ## 1) Accesos admin
 
 - **Middleware**: middleware.ts redirige /admin/* sin cookie de sesión a /admin/login?callbackUrl=....
-- **Server-side guard**: lib/auth/require-admin.ts exige sesión válida con uth() y canAccessAdmin; redirige a login/expired.
-- **Acciones admin**: pp/admin/(panel)/products/actions.ts, rands/actions.ts, orders/actions.ts invocan equireAdmin() antes de mutar.
+- **Server-side guard**: lib/auth/require-admin.ts exige sesión válida con auth() y canAccessAdmin; redirige a login/expired.
+- **Acciones admin**: app/admin/(panel)/products/actions.ts, brands/actions.ts, orders/actions.ts invocan requireAdmin() antes de mutar.
 - **Login**: Auth.js Credentials, lockout por intentos fallidos, mensaje genérico ante credenciales inválidas (lib/auth/*).
-- **Hallazgo**: cobertura correcta por patrón; mantener regla: toda nueva acción/ruta admin debe llamar equireAdmin().
+- **Hallazgo**: cobertura correcta por patrón; mantener regla: toda nueva acción/ruta admin debe llamar requireAdmin().
 
 ## 2) Validaciones de entrada
 
-- **Checkout**: alidateCheckoutInput valida campos requeridos, teléfono, email opcional, método/ciudad de entrega y longitudes.
+- **Checkout**: validateCheckoutInput valida campos requeridos, teléfono, email opcional, método/ciudad de entrega y longitudes.
 - **Pedido**: createOrderFromCart recalcula precios/totales desde BD y valida stock en servidor.
-- **Productos admin**: alidateProductInput, alidateColorEntries, alidateProductImage en server actions.
+- **Despacho HU-25**: validateShippingGuideRegistration exige guía para Interrapidísimo, rechaza guía en entrega local/recogida y limita longitud; `deliveryMethod` elegido por el cliente no se modifica.
+- **Productos admin**: validateProductInput, validateColorEntries, validateProductImage en server actions.
 - **Hallazgo**: no se detectó bypass server-side en flujos revisados.
 
 ## 3) Secretos
@@ -37,21 +40,22 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - .env.example contiene nombres de variables, sin valores sensibles reales.
 - .gitignore ignora .env, .env*.local, .env.*.local.
 - No se deben commitear credenciales Cloudinary/Resend/Auth/DB.
-- **Nuevo**: RATE_LIMIT_HASH_SECRET opcional (si no existe usa AUTH_SECRET); agregar a .env.example.
+- RATE_LIMIT_HASH_SECRET opcional (si no existe usa AUTH_SECRET); documentado en .env.example.
+- CUSTOMER_EMAIL_FROM opcional (remitente verificado para correos al cliente); documentado en .env.example.
 
 ## 4) Límites de subida
 
-- alidateProductImage: acepta image/jpeg, image/png, image/webp; rechaza faltante cuando required, tipo inválido, tamaño inválido y > 5 MB.
+- validateProductImage acepta image/jpeg, image/png, image/webp; rechaza faltante cuando required, tipo inválido, tamaño inválido y > 5 MB.
 - uploadProductImage solo se ejecuta tras validación y usa credenciales Cloudinary desde env.
 
 ## 5) Rate limit de pedidos (implementado)
 
 - **Objetivo**: mitigar abuso de creación de pedidos (HU-27/AGENTS).
 - **Regla**: máximo 5 pedidos por IP en ventana rodante de 60 minutos.
-- **Aplicación**: pp/actions/order.ts llama consumeOrderRateLimit antes de validar/crear pedido; si excede, responde ate_limited con mensaje claro y no ejecuta creación de pedido, descuento de stock ni correo de respaldo.
+- **Aplicación**: app/actions/order.ts llama consumeOrderRateLimit antes de validar/crear pedido; si excede, responde rate_limited con mensaje claro y no ejecuta creación de pedido, descuento de stock ni correo de respaldo.
 - **Persistencia**: tabla OrderRateLimitHit (keyHash, createdAt, índice compuesto). No almacena IP en texto plano.
 - **Privacidad**: keyHash = HMAC-SHA256(ip, RATE_LIMIT_HASH_SECRET || AUTH_SECRET).
-- **IP ausente**: en producción usa clave conservadora unknown; en desarrollo/test omite para no bloquear local. Documentado en código.
+- **IP ausente**: en producción usa clave conservadora unknown; en desarrollo/test omite para no bloquear local.
 - **Riesgo aceptado MVP**: NAT compartido puede generar falsos positivos; sin CAPTCHA/WAF externo.
 
 ## 6) Datos personales y pagos
@@ -59,20 +63,35 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - La tienda no recibe ni almacena datos de tarjetas/cuentas bancarias.
 - PII de pedidos se usa para operación/admin; evitar exponerla en logs o respuestas públicas.
 - Confirmación pública usa sesión opaca HttpOnly (spec 010), no token en URL.
+- HU-25 usa WhatsApp por enlace `wa.me`: el sistema prepara el mensaje, el administrador lo envía; no hay API de WhatsApp Business.
 
 ## 7) Logs y monitoreo
 
 - Revisado: sendAdminOrderBackupEmail registra warning con orderId y status/fallo, sin cuerpo de correo ni PII.
+- sendCustomerShippingEmail sigue el mismo patrón y nunca registra correo/telefono del cliente.
 - Regla: no usar console.* con secretos, tokens, credenciales, payloads completos de checkout o datos de tarjeta.
 
 ## 8) Dependencias y configuración
 
-- Ejecutar 
-pm.cmd run lint, 
-pm.cmd run build, 
-pm.cmd test antes de PR.
-- Pendiente recomendado antes de salida real: 
-pm audit/revisión dependencias, política de headers (CSP/HSTS) en Vercel, rotación de secretos, verificación HTTPS y backups DB.
+- Ejecutar npm.cmd run lint, npm.cmd run build, npm.cmd test antes de PR.
+- Pendiente recomendado antes de salida real: npm audit/revisión dependencias, política de headers (CSP/HSTS) en Vercel, rotación de secretos, verificación HTTPS y backups DB.
+
+## Verificación funcional HU-27 (2026-11-25)
+
+- Ejecutado: `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd test` (133/133 en verde).
+- Rate limit probado sobre BD con lógica de producción: 5 pedidos permitidos, 6º rechazado con `retryAfterSeconds` ~60 min, sin crear pedido ni descontar stock.
+- Los pedidos y cambios de stock de la prueba se limpiaron; contador `OrderRateLimitHit` quedó en 0.
+- Mensaje del servidor verificado en código: `Has alcanzado el límite de pedidos por hora. Intenta más tarde.`; `CheckoutForm.tsx` lo muestra vía `setFormError(result.message)`.
+- Pendiente para DoD estricto: comprobación visual en navegador (checkout 6º rechazo y ausencia de navegación a confirmación).
+
+## Verificación funcional HU-25 (2026-11-25)
+
+- Ejecutado: `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd test` (152/152 en verde).
+- Validación de guía probada: obligatoria en Interrapidísimo, normalizada y prohibida en entrega propia.
+- Integración DB probada: transición `IN_PREPARATION -> SHIPPED` sin cambiar `deliveryMethod`, corrección de guía en `SHIPPED` sin cambiar `shippedAt`, rechazo en entrega local/recogida y estados finales, y una sola transición aplicada en concurrencia.
+- UI validada visualmente: modal de guía solo para Interrapidísimo; mensajes de acciones se limpian a los 5 segundos o al cambiar de pedido; enlace de WhatsApp permanece mientras el pedido esté `SHIPPED`.
+- Correo best-effort probado con config ausente, destinatario ausente, fallo de `fetchFn` y envío correcto; logs solo con `orderId`/status.
+- Enlace de WhatsApp probado con teléfono de 10 y 12 dígitos; mensaje incluye pedido, entrega y guía.
 
 ## Hallazgos pendientes
 
@@ -81,3 +100,4 @@ pm audit/revisión dependencias, política de headers (CSP/HSTS) en Vercel, rota
 | S-01 | Media | No hay rate limit en otros endpoints públicos | Pendiente | Evaluar en HU futura si aparece abuso. |
 | S-02 | Media | Headers seguridad avanzados no auditados en código | Pendiente | Configurar CSP/HSTS/Referrer-Policy en despliegue. |
 | S-03 | Baja | Limpieza de OrderRateLimitHit antiguos no automatizada | Pendiente | Job/cron futuro o limpieza periódica por fecha. |
+| S-04 | Baja | Remitente verificado para correo al cliente no configurado | Pendiente operativo | Configurar `CUSTOMER_EMAIL_FROM` cuando exista dominio; mientras tanto usar WhatsApp. |

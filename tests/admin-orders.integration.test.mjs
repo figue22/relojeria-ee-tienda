@@ -141,3 +141,28 @@ test("advance status rejects invalid transition", { skip: !hasDb && "DATABASE_UR
     await prisma.$disconnect();
   }
 });
+
+test("Interrapidisimo cannot advance to shipped without guide", { skip: !hasDb && "DATABASE_URL no configurada" }, async () => {
+  const prisma = new PrismaClient();
+  const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_guide`;
+  let fixture; let orderId;
+  try {
+    fixture = await createFixture(prisma, suffix);
+    const created = await createOrderFromCart(prisma, {
+      cartItems: [{ colorId: fixture.colorId, quantity: 1 }],
+      checkout: checkout({ delivery: { method: "INTERRAPIDISIMO" }, customerCity: "Bogotá", customerDepartment: "Cundinamarca", customerAddress: "Calle 1" }),
+      now: new Date("2026-11-23T12:00:00.000Z"),
+    });
+    assert.equal(created.ok, true);
+    orderId = created.orderId;
+    await prisma.order.update({ where: { id: orderId }, data: { status: "IN_PREPARATION" } });
+    const result = await advanceAdminOrderStatus(prisma, { orderId, nextStatus: "SHIPPED", now: new Date("2026-11-23T13:00:00.000Z") });
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, "invalid_guide");
+    const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
+    assert.equal(order?.status, "IN_PREPARATION");
+  } finally {
+    await cleanup(prisma, fixture, orderId ? [orderId] : []);
+    await prisma.$disconnect();
+  }
+});
