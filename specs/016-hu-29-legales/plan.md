@@ -1,6 +1,6 @@
 # Plan 016 — HU-29: Publicación de páginas legales
 
-Estado: aprobado
+Estado: aprobado; implementado y mergeado en PR #49
 
 ## 1) Resumen técnico
 
