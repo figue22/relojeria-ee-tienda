@@ -8,10 +8,10 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 
 | Control | Estado | Evidencia | Hallazgos / acción |
 |---|---|---|---|
-| Accesos admin server-side | Cumple | middleware.ts, lib/auth/require-admin.ts, acciones app/admin/(panel)/**/actions.ts usan requireAdmin() | Middleware es primera barrera; la autorización real vive en servidor. |
+| Accesos admin server-side | Cumple | middleware.ts, lib/auth/require-admin.ts, acciones app/admin/(panel)/**/actions.ts (incluidas accounts y site-images) usan requireAdmin() | Middleware es primera barrera; la autorización real vive en servidor. |
 | Validación checkout en servidor | Cumple | lib/checkout/validation.ts, app/actions/order.ts | Rechaza datos inválidos antes de crear pedido. |
 | Rate limit creación de pedidos | Cumple | lib/security/rate-limit.ts, lib/orders/order-rate-limit.ts, app/actions/order.ts, prisma/schema.prisma (OrderRateLimitHit) | 5 pedidos/hora/IP, ventana rodante 60 min, hash HMAC no reversible, sin IP en texto plano. |
-| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts | JPG/PNG/WebP, máx 5 MB, validado en servidor. |
+| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/admin/site-images.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts, app/admin/(panel)/site-images/actions.ts | JPG/PNG/WebP, máx 5 MB, validado en servidor para productos e imágenes del sitio. |
 | Registro de despacho HU-25 | Cumple | lib/admin/shipping.ts, lib/admin/orders.ts, app/admin/(panel)/orders/actions.ts | Acción admin en servidor; valida guía; `updateMany` condicionado; no cambia precios ni stock. |
 | Correo/WhatsApp al cliente | Cumple con configuración opcional | lib/email/customer-shipping-email.ts, lib/whatsapp/shipping-message.ts | Sin dominio verificado se omite correo y se ofrece enlace `wa.me`; logs sin PII. |
 | Secretos y configuración | Cumple | .env.example, .gitignore ignora .env*, no secretos hardcodeados en código revisado | Mantener secretos solo en entorno/Vercel. |
@@ -23,7 +23,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 
 - **Middleware**: middleware.ts redirige /admin/* sin cookie de sesión a /admin/login?callbackUrl=....
 - **Server-side guard**: lib/auth/require-admin.ts exige sesión válida con auth() y canAccessAdmin; redirige a login/expired.
-- **Acciones admin**: app/admin/(panel)/products/actions.ts, brands/actions.ts, orders/actions.ts invocan requireAdmin() antes de mutar.
+- **Acciones admin**: app/admin/(panel)/products/actions.ts, brands/actions.ts, orders/actions.ts, accounts/actions.ts y site-images/actions.ts invocan requireAdmin() antes de mutar.
 - **Login**: Auth.js Credentials, lockout por intentos fallidos, mensaje genérico ante credenciales inválidas (lib/auth/*).
 - **Hallazgo**: cobertura correcta por patrón; mantener regla: toda nueva acción/ruta admin debe llamar requireAdmin().
 
@@ -33,6 +33,8 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - **Pedido**: createOrderFromCart recalcula precios/totales desde BD y valida stock en servidor.
 - **Despacho HU-25**: validateShippingGuideRegistration exige guía para Interrapidísimo, rechaza guía en entrega local/recogida y limita longitud; `deliveryMethod` elegido por el cliente no se modifica.
 - **Productos admin**: validateProductInput, validateColorEntries, validateProductImage en server actions.
+- **Cuentas admin**: normalizeAdminEmail y validateAdminAccount rechazan correo inválido/duplicado y contraseña corta; la contraseña se guarda solo como hash y la lista no expone secretos.
+- **Imágenes del sitio**: validateSiteImageFile y isAllowedSiteImageKey rechazan clave, tipo o tamaño inválidos antes de subir; si falla Cloudinary o la persistencia se conserva la imagen anterior y el mensaje no incluye secretos.
 - **Hallazgo**: no se detectó bypass server-side en flujos revisados.
 
 ## 3) Secretos
@@ -45,8 +47,8 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 
 ## 4) Límites de subida
 
-- validateProductImage acepta image/jpeg, image/png, image/webp; rechaza faltante cuando required, tipo inválido, tamaño inválido y > 5 MB.
-- uploadProductImage solo se ejecuta tras validación y usa credenciales Cloudinary desde env.
+- validateProductImage y validateSiteImageFile aceptan image/jpeg, image/png, image/webp; rechazan faltante cuando required, tipo inválido, tamaño inválido y > 5 MB.
+- uploadProductImage y uploadSiteImage solo se ejecutan tras validación y usan credenciales Cloudinary desde env; las imágenes del sitio se suben a la carpeta `relojeria-ee/site`.
 
 ## 5) Rate limit de pedidos (implementado)
 

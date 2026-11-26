@@ -43,6 +43,12 @@ export default async function AdminPanelLayout({
             <Link href="/admin/orders" className="admin-nav-link">
               Pedidos{pendingPaymentCount > 0 ? ` (${pendingPaymentCount})` : ""}
             </Link>
+            <Link href="/admin/accounts" className="admin-nav-link">
+              Cuentas
+            </Link>
+            <Link href="/admin/site-images" className="admin-nav-link">
+              Imágenes del sitio
+            </Link>
           </nav>
           <form action={logoutAction}>
             <button type="submit" className="admin-button admin-button-secondary">

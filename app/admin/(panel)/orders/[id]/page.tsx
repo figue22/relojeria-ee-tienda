@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { prisma } from "@/lib/db";
@@ -86,11 +87,24 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
           <legend>Productos</legend>
           <div className="admin-colors-list">
             {order.items.map((item) => (
-              <div key={item.id} className="admin-color-row" style={{ gridTemplateColumns: "1fr" }}>
-                <div><strong>{item.productName}</strong> <span className="admin-muted">({item.colorName})</span></div>
-                <div className="admin-muted">Cantidad: {item.quantity}</div>
-                <div>Precio al comprar: {formatCOP(item.unitPrice)}</div>
-                <div>Subtotal: {formatCOP(item.unitPrice * item.quantity)}</div>
+              <div key={item.id} className="admin-order-item">
+                {item.imageUrl ? (
+                  <Image
+                    src={item.imageUrl}
+                    alt={`Foto de ${item.productName}`}
+                    width={64}
+                    height={64}
+                    className="admin-order-thumb"
+                  />
+                ) : (
+                  <div className="admin-order-thumb admin-order-thumb-empty" aria-label="Sin foto">—</div>
+                )}
+                <div className="admin-order-item-details">
+                  <div><strong>{item.productName}</strong> <span className="admin-muted">({item.colorName})</span></div>
+                  <div className="admin-muted">Cantidad: {item.quantity}</div>
+                  <div>Precio al comprar: {formatCOP(item.unitPrice)}</div>
+                  <div>Subtotal: {formatCOP(item.unitPrice * item.quantity)}</div>
+                </div>
               </div>
             ))}
           </div>

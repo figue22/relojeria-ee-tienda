@@ -114,6 +114,7 @@ model OrderItem {
   id        String  @id @default(cuid())
   quantity  Int
   unitPrice Decimal @db.Decimal(12, 2)
+  imageUrl  String?
   orderId   String
   order     Order   @relation(fields: [orderId], references: [id])
   colorId   String
@@ -135,4 +136,12 @@ model Admin {
   lockoutUntil        DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
+}
+
+model SiteImage {
+  key       String   @id
+  imageUrl  String
+  alt       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

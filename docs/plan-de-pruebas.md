@@ -27,8 +27,10 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 | Seguridad | `tests/auth-*.test.mjs`, `tests/security-rate-limit.test.mjs`, `tests/order-rate-limit.integration.test.mjs` | Parcial | Sesión, inactividad, bloqueo, hash de contraseñas, rate limit y acceso admin. |
 | Correo y WhatsApp | `tests/admin-order-email.test.mjs`, `tests/customer-shipping-email.test.mjs`, `tests/whatsapp-message.test.mjs`, `tests/shipping-whatsapp.test.mjs` | No | Correo best-effort sin PII en logs y mensajes/enlaces `wa.me` con pedido, entrega y guía. |
 | Catálogo y productos | `tests/catalog.test.mjs`, `tests/catalog-inactive-product.test.mjs`, `tests/product-validation.test.mjs`, `tests/product-image-validation.test.mjs`, `tests/admin-brands*.test.mjs`, `tests/admin-color-validation.test.mjs` | Parcial | Paginación, búsqueda, filtros, visibilidad, validación de productos, imágenes y marcas. |
+| Cuentas e imágenes del sitio (spec 019) | `tests/admin-accounts.test.mjs`, `tests/site-images.test.mjs`, `tests/admin-site-images.test.mjs`, `tests/format.test.mjs` | Parcial | Normalización/duplicado de correo, contraseña cifrada, tres claves estables, defaults y validación de clave/tipo/tamaño, persistencia por clave, conservación de la imagen anterior ante fallo y formato determinista de fechas admin. |
+| Fotos en pedidos (spec 019) | `tests/order-creation.test.mjs`, `tests/admin-orders.test.mjs`, `tests/admin-orders.integration.test.mjs` | Parcial | Snapshot de imagen al crear pedido, inmutabilidad tras cambiar el producto y resolución con respaldo en el detalle admin. |
 | Contenido legal | `tests/legal-content.test.mjs` | No | Cuatro secciones y anclas, regla de garantía literal, COP, Ley 1480/2011, Ley 1581/2012, sin texto provisional y enlace del checkout a `#datos-personales`. |
-| Página «Quiénes somos» | `tests/about-content.test.mjs` | No | Dirección, horario, tres párrafos, foto y Facebook definitivos, sin texto de prueba, formas de entrega con Interrapidísimo por confirmar y enlace `wa.me` desde el número configurado. |
+| Página «Quiénes somos» | `tests/about-content.test.mjs`, `tests/site-images.test.mjs` | Parcial | Dirección, horario, tres párrafos, Facebook definitivo, sin texto de prueba, formas de entrega con Interrapidísimo por confirmar y enlace `wa.me` desde el número configurado; la foto predeterminada es configurable por el panel y se resuelve con respaldo. |
 
 ## Criterio de omisión
 
@@ -45,7 +47,8 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 
 ## Resultado de ejecución
 
-- Ejecutado el 2026-11-25 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto y `npm.cmd test` 171/171 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), tras agregar cinco pruebas de contenido de HU-30 a las 166 de HU-29.
+- Ejecutado el 2026-11-26 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto y `npm.cmd test` 200/200 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), incluidas spec 019 y dos pruebas de formato determinista de fechas admin.
 - Sin `DATABASE_URL`, las pruebas con `PrismaClient` o `lib/db.ts` usan `skip: !hasDb && "DATABASE_URL no configurada"`; se verificó la guarda en los diez archivos de integración.
 - CI confirmado el 2026-11-25 en PR #47: dos ejecuciones de `lint-build-test` en verde (1m29s y 1m21s).
+- CI confirmado el 2026-11-26 en PR #53: dos ejecuciones de `lint-build-test` en verde (1m51s y 1m52s).
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.

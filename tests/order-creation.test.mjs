@@ -24,6 +24,7 @@ if (!process.env.DATABASE_URL && existsSync(".env")) {
 }
 
 const hasDb = !!process.env.DATABASE_URL;
+const PRODUCT_IMAGE_URL = "https://placehold.co/600x600/png?text=Pedido";
 
 function storePickupCheckout(overrides = {}) {
   return {
@@ -47,7 +48,7 @@ async function createFixture(prisma, suffix, colorsSpec) {
       name: `Producto Pedido ${suffix}`,
       description: "Producto de prueba pedido",
       price: 120000,
-      imageUrl: "https://placehold.co/600x600/png?text=Pedido",
+      imageUrl: PRODUCT_IMAGE_URL,
       active: true,
       brandId: brand.id,
     },
@@ -59,7 +60,7 @@ async function createFixture(prisma, suffix, colorsSpec) {
     });
     colors[key] = { id: color.id, stock: spec.stock };
   }
-  return { brandId: brand.id, productId: product.id, colors };
+  return { brandId: brand.id, productId: product.id, imageUrl: PRODUCT_IMAGE_URL, colors };
 }
 
 async function cleanupFixture(prisma, fixture, orderIds = []) {
@@ -130,6 +131,7 @@ test(
       assert.equal(Number(order.items[0].unitPrice), 120000);
       assert.equal(order.items[0].colorId, fixture.colors.a.id);
       assert.equal(order.items[0].productId, fixture.productId);
+      assert.equal(order.items[0].imageUrl, PRODUCT_IMAGE_URL);
 
       const color = await prisma.color.findUnique({ where: { id: fixture.colors.a.id } });
       assert.equal(color?.stock, 3);
@@ -428,6 +430,43 @@ test(
       }
     } finally {
       await cleanupFixture(prisma, fixture, orderIds);
+      await prisma.$disconnect();
+    }
+  }
+);
+
+test(
+  "keeps product image snapshot after product image changes",
+  { skip: !hasDb && "DATABASE_URL no configurada" },
+  async () => {
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_image`;
+    let fixture;
+    let orderId;
+    try {
+      fixture = await createFixture(prisma, suffix, { a: { name: "Azul", stock: 4 } });
+      const result = await createOrderFromCart(prisma, {
+        cartItems: [{ colorId: fixture.colors.a.id, quantity: 1 }],
+        checkout: storePickupCheckout(),
+        now: new Date("2026-11-21T12:00:00.000Z"),
+        paymentTimeoutHours: 3,
+      });
+      assert.equal(result.ok, true);
+      if (!result.ok) return;
+      orderId = result.orderId;
+
+      await prisma.product.update({
+        where: { id: fixture.productId },
+        data: { imageUrl: "https://placehold.co/600x600/png?text=Nueva" },
+      });
+
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+      assert.equal(order?.items[0].imageUrl, PRODUCT_IMAGE_URL);
+    } finally {
+      await cleanupFixture(prisma, fixture, orderId ? [orderId] : []);
       await prisma.$disconnect();
     }
   }

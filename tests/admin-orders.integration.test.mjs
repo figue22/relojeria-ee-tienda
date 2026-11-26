@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { createOrderFromCart } from "../lib/orders/create-order.ts";
-import { markOrderAsPaid, cancelAdminOrder, advanceAdminOrderStatus } from "../lib/admin/orders.ts";
+import { markOrderAsPaid, cancelAdminOrder, advanceAdminOrderStatus, getAdminOrderDetail } from "../lib/admin/orders.ts";
 
 if (!process.env.DATABASE_URL && existsSync(".env")) {
   const env = readFileSync(".env", "utf8");
@@ -221,6 +221,41 @@ test("canceling an order restocks every color/variant", { skip: !hasDb && "DATAB
       afterCancel.map((c) => c.stock).sort((x, y) => x - y),
       [5, 5]
     );
+  } finally {
+    await cleanup(prisma, fixture, orderId ? [orderId] : []);
+    await prisma.$disconnect();
+  }
+});
+
+test("admin order detail exposes image snapshot and fallback", { skip: !hasDb && "DATABASE_URL no configurada" }, async () => {
+  const prisma = new PrismaClient();
+  const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_detail`;
+  let fixture; let orderId;
+  try {
+    fixture = await createFixture(prisma, suffix);
+    const originalImage = "https://placehold.co/600x600/png?text=AdminPedido";
+    const created = await createOrderFromCart(prisma, {
+      cartItems: [{ colorId: fixture.colorId, quantity: 1 }],
+      checkout: checkout(),
+      now: new Date("2026-11-23T12:00:00.000Z"),
+    });
+    assert.equal(created.ok, true);
+    orderId = created.orderId;
+
+    const withSnapshot = await getAdminOrderDetail(prisma, orderId);
+    assert.equal(withSnapshot?.items[0].imageUrl, originalImage);
+
+    await prisma.product.update({
+      where: { id: fixture.productId },
+      data: { imageUrl: "https://placehold.co/600x600/png?text=Nueva" },
+    });
+    await prisma.orderItem.updateMany({
+      where: { orderId },
+      data: { imageUrl: null },
+    });
+
+    const withFallback = await getAdminOrderDetail(prisma, orderId);
+    assert.equal(withFallback?.items[0].imageUrl, "https://placehold.co/600x600/png?text=Nueva");
   } finally {
     await cleanup(prisma, fixture, orderId ? [orderId] : []);
     await prisma.$disconnect();

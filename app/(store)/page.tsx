@@ -1,21 +1,28 @@
 import Image from "next/image";
+import { listSiteImages } from "@/lib/admin/site-images";
+import { prisma } from "@/lib/db";
+import { getDefaultSiteImage } from "@/lib/site-images";
 import { getActiveProductsPage, getCatalogFilterOptions } from "@/lib/products";
 import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [page, filterOptions] = await Promise.all([
+  const [page, filterOptions, siteImages] = await Promise.all([
     getActiveProductsPage({ skip: 0 }),
     getCatalogFilterOptions(),
+    listSiteImages(prisma),
   ]);
+  const catalogHero =
+    siteImages.find((image) => image.key === "catalogHero") ??
+    getDefaultSiteImage("catalogHero");
 
   return (
     <section className="catalog-page">
       <div className="catalog-hero-media" aria-hidden="true">
         <Image
-          src="/images/QuienesSomos.jpeg"
-          alt=""
+          src={catalogHero.src}
+          alt={catalogHero.alt}
           fill
           priority
           sizes="100vw"

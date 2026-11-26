@@ -60,3 +60,5 @@ icono:
 - Cambios en Prisma, migraciones, `lib/admin/orders.ts`, endpoints de pedidos o variables de entorno.
 - Despliegue real (HU-28).
 - Nuevos componentes o dependencias.
+
+Nota de spec 019 (2026-11-25): `.footer-feature` ahora lee la imagen configurada con clave `footerFeature` desde `SiteImage`, con `/images/Imagen5.jpeg` como respaldo; el ajuste de ancho y la validación visual de esta spec se conservan.

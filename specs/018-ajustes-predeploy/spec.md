@@ -68,3 +68,8 @@ El comportamiento de pedidos vencidos se conserva exactamente como está: “Ven
 ## Dudas abiertas
 
 - Ninguna.
+
+## Actualización por spec 019 (2026-11-25)
+
+- El bloque superior del footer conserva el mismo ancho exterior que el bloque inferior; su imagen ahora puede reemplazarse desde `/admin/site-images` con clave `footerFeature`.
+- `/images/Imagen5.jpeg` permanece como valor predeterminado y respaldo; los RF-03/RF-04 de alineación y ausencia de desbordamiento no cambian.

@@ -1,21 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ABOUT_DELIVERY_ITEMS,
-  ABOUT_IMAGE,
-  ABOUT_IMAGE_ALT,
-  ABOUT_WHATSAPP_URL,
-} from "@/lib/about-content";
+import { ABOUT_DELIVERY_ITEMS, ABOUT_WHATSAPP_URL } from "@/lib/about-content";
+import { listSiteImages } from "@/lib/admin/site-images";
+import { prisma } from "@/lib/db";
 import { site } from "@/lib/site";
+import { getDefaultSiteImage } from "@/lib/site-images";
 
-export default function QuienesSomosPage() {
+export default async function QuienesSomosPage() {
+  const siteImages = await listSiteImages(prisma);
+  const aboutHero =
+    siteImages.find((image) => image.key === "aboutHero") ??
+    getDefaultSiteImage("aboutHero");
+
   return (
     <section className="about-page">
       <h1 className="about-title">Quiénes somos</h1>
       <div className="about-hero">
         <Image
-          src={ABOUT_IMAGE}
-          alt={ABOUT_IMAGE_ALT}
+          src={aboutHero.src}
+          alt={aboutHero.alt}
           fill
           priority
           sizes="(max-width: 720px) 100vw, 900px"
