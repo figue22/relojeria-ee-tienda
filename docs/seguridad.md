@@ -11,7 +11,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 | Accesos admin server-side | Cumple | middleware.ts, lib/auth/require-admin.ts, acciones app/admin/(panel)/**/actions.ts (incluidas accounts y site-images) usan requireAdmin() | Middleware es primera barrera; la autorización real vive en servidor. |
 | Validación checkout en servidor | Cumple | lib/checkout/validation.ts, app/actions/order.ts | Rechaza datos inválidos antes de crear pedido. |
 | Rate limit creación de pedidos | Cumple | lib/security/rate-limit.ts, lib/orders/order-rate-limit.ts, app/actions/order.ts, prisma/schema.prisma (OrderRateLimitHit) | 5 pedidos/hora/IP, ventana rodante 60 min, hash HMAC no reversible, sin IP en texto plano. |
-| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/admin/site-images.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts, app/admin/(panel)/site-images/actions.ts | JPG/PNG/WebP, máx 5 MB, validado en servidor para productos e imágenes del sitio. |
+| Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/admin/site-images.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts, app/admin/(panel)/site-images/actions.ts | JPG/PNG/WebP o HEIC/HEIF del iPhone convertido en navegador, máx 4 MB, validado en servidor para productos e imágenes del sitio. |
 | Registro de despacho HU-25 | Cumple | lib/admin/shipping.ts, lib/admin/orders.ts, app/admin/(panel)/orders/actions.ts | Acción admin en servidor; valida guía; `updateMany` condicionado; no cambia precios ni stock. |
 | Correo/WhatsApp al cliente | Cumple con configuración opcional | lib/email/customer-shipping-email.ts, lib/whatsapp/shipping-message.ts | Sin dominio verificado se omite correo y se ofrece enlace `wa.me`; logs sin PII. |
 | Secretos y configuración | Cumple | .env.example, .gitignore ignora .env*, no secretos hardcodeados en código revisado | Mantener secretos solo en entorno/Vercel. |
@@ -47,7 +47,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 
 ## 4) Límites de subida
 
-- validateProductImage y validateSiteImageFile aceptan image/jpeg, image/png, image/webp; rechazan faltante cuando required, tipo inválido, tamaño inválido y > 5 MB.
+- validateProductImage y validateSiteImageFile aceptan image/jpeg, image/png, image/webp; las fotos HEIC/HEIF del iPhone se convierten a JPG antes de esta validación en `lib/client/prepare-image-file.ts`. Rechazan faltante cuando required, tipo inválido, tamaño inválido y > 4 MB.
 - uploadProductImage y uploadSiteImage solo se ejecutan tras validación y usan credenciales Cloudinary desde env; las imágenes del sitio se suben a la carpeta `relojeria-ee/site`.
 
 ## 5) Rate limit de pedidos (implementado)

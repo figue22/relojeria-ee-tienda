@@ -96,7 +96,7 @@ export function validateSiteImageFile(
   if (size > MAX_SITE_IMAGE_BYTES) {
     return {
       ok: false,
-      error: "La imagen supera el tamaño máximo permitido de 5 MB.",
+      error: "La imagen supera el tamaño máximo permitido de 4 MB.",
     };
   }
 

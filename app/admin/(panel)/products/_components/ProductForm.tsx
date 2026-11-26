@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
+import { usePreparedImageInput } from "@/lib/client/usePreparedImageInput";
 import type { ProductFormState } from "../actions";
 
 type BrandOption = { id: string; name: string };
@@ -39,11 +40,21 @@ function newRow(c?: { id?: string; name?: string; stock?: number | string; hasOr
   };
 }
 
-function SubmitButton({ label }: { label: string }) {
+function SubmitButton({
+  label,
+  preparing,
+}: {
+  label: string;
+  preparing: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="admin-button" disabled={pending}>
-      {pending ? "Guardando..." : label}
+    <button
+      type="submit"
+      className="admin-button"
+      disabled={pending || preparing}
+    >
+      {preparing ? "Preparando imagen..." : pending ? "Guardando..." : label}
     </button>
   );
 }
@@ -66,36 +77,20 @@ export function ProductForm({
     action,
     {},
   );
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    initialData?.imageUrl ?? null,
-  );
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [colors, setColors] = useState<ColorRow[]>(() =>
     initialData?.colors && initialData.colors.length > 0
       ? initialData.colors.map((c) => newRow(c))
       : [newRow({ name: "", stock: 0 })],
   );
-
-  useEffect(() => {
-    return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [objectUrl]);
-
-  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      setObjectUrl(null);
-    }
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setObjectUrl(url);
-      setPreviewUrl(url);
-    } else {
-      setPreviewUrl(initialData?.imageUrl ?? null);
-    }
-  }
+  const {
+    inputProps: imageInputProps,
+    previewUrl,
+    error: imagePrepError,
+    preparing,
+  } = usePreparedImageInput({
+    maxEdge: 1600,
+    initialUrl: initialData?.imageUrl ?? null,
+  });
 
   function updateColor(key: string, field: "name" | "stock", value: string) {
     setColors((prev) =>
@@ -288,14 +283,20 @@ export function ProductForm({
           id="product-image"
           name="image"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
           required={mode === "create"}
-          onChange={handleImageChange}
           className="admin-input"
+          {...imageInputProps}
         />
         <p className="admin-help">
-          Formatos permitidos: JPG, PNG o WebP. Tamaño máximo: 5 MB.
+          JPG, PNG, WebP o foto HEIC del iPhone; se convierte automáticamente.
+          Máximo 4 MB. Si falla: Ajustes → Cámara → Formatos → Más compatible.
         </p>
+        {imagePrepError ? (
+          <span className="admin-error" role="alert">
+            {imagePrepError}
+          </span>
+        ) : null}
         {errors?.image ? <span className="admin-error">{errors.image}</span> : null}
       </div>
 
@@ -318,6 +319,7 @@ export function ProductForm({
       <div className="admin-actions">
         <SubmitButton
           label={mode === "create" ? "Crear producto" : "Guardar cambios"}
+          preparing={preparing}
         />
         <Link
           href="/admin/products"
