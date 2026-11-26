@@ -1,6 +1,6 @@
 # Tareas — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T3 completada; T4 en curso
+Estado: aprobado; T4 completada; T5 en curso
 
 - [x] **T1. Base SDD y rama de trabajo.** RF-01 a RF-10
   - Hecho cuando: `spec.md`, `plan.md` y `tasks.md` existen en `specs/021-hu28-despliegue/`, están aprobados y la rama `feat/sprint-7-hu28-despliegue` nace de `main`.
@@ -11,7 +11,7 @@ Estado: aprobado; T3 completada; T4 en curso
 - [x] **T3. Gates de calidad y seguridad.** RF-10, RNF-03, RNF-04
   - Hecho cuando: lint, build, suite completa de pruebas y CI están en verde sin omitidas; se registra `npm audit --omit=dev --audit-level=moderate`; `docs/seguridad.md` y `docs/plan-de-pruebas.md` incluyen secretos en Netlify, HTTPS, headers, backup de BD y hallazgos no bloqueantes.
 
-- [ ] **T4. Encabezados HTTP compatibles.** RNF-04
+- [x] **T4. Encabezados HTTP compatibles.** RNF-04
   - Hecho cuando: `public/_headers` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` sin bloquear imágenes de Cloudinary ni sesiones; CSP queda documentado como pendiente no bloqueante si interfiere con Next.js.
 
 - [ ] **T5. Sitio y variables de Netlify.** RF-01, RF-02, RNF-02

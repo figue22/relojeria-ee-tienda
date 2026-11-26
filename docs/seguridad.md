@@ -78,7 +78,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - Ejecutar `npm.cmd run lint`, `npm.cmd run build` y `npm.cmd test` antes de PR.
 - Auditoría ejecutada el 2026-11-26 con `npm.cmd audit --omit=dev --audit-level=moderate`: 2 hallazgos preexistentes (`next`/`postcss`); el fix exige `next@16.4.6` y es breaking change, por lo que no se aplicó `npm audit fix --force` sin aprobación.
 - Para Netlify: secretos solo en variables del sitio, HTTPS obligatorio, encabezados mínimos en `public/_headers`, rotación de secretos y backup de BD antes de migrar o publicar.
-- CSP avanzado queda documentado como pendiente no bloqueante si interfiere con scripts de Next.js; HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` se implementan en T4.
+- CSP avanzado queda documentado como pendiente no bloqueante si interfiere con scripts de Next.js; HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` están en `public/_headers` y se verifican sobre la URL real en T7.
 
 ## Verificación funcional HU-27 (2026-11-25)
 
@@ -118,7 +118,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 | ID | Severidad | Hallazgo | Estado | Recomendación |
 |---|---:|---|---|---|
 | S-01 | Media | No hay rate limit en otros endpoints públicos | Pendiente | Evaluar en HU futura si aparece abuso. |
-| S-02 | Media | Headers seguridad avanzados no auditados en código | En curso (spec 021 T4) | Configurar HSTS/Referrer-Policy y headers mínimos en Netlify; CSP se documenta si interfiere con Next.js. |
+| S-02 | Media | Headers seguridad avanzados no auditados en código | Implementado; verificación en T7 | `public/_headers` configura HSTS/Referrer-Policy y headers mínimos en Netlify; CSP se documenta si interfiere con Next.js. |
 | S-03 | Baja | Limpieza de OrderRateLimitHit antiguos no automatizada | Pendiente | Job/cron futuro o limpieza periódica por fecha. |
 | S-04 | Baja | Remitente verificado para correo al cliente no configurado | Pendiente operativo | Configurar `CUSTOMER_EMAIL_FROM` cuando exista dominio; mientras tanto usar WhatsApp. |
 | S-05 | Crítica | Vulnerabilidades preexistentes de `next`/`postcss` detectadas por `npm audit` | Documentado | No aplicar `npm audit fix --force` sin aprobación; evaluar actualización a Next 16 en HU/PR separada. |
