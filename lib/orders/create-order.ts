@@ -66,6 +66,7 @@ type VariantRow = {
     name: string;
     active: boolean;
     price: unknown;
+    imageUrl: string | null;
   };
 };
 
@@ -80,6 +81,7 @@ function computeSubtotalAndAdjustments(
     productId: string;
     quantity: number;
     unitPrice: number;
+    imageUrl: string | null;
   }>;
   subtotal: number;
 } {
@@ -89,6 +91,7 @@ function computeSubtotalAndAdjustments(
     productId: string;
     quantity: number;
     unitPrice: number;
+    imageUrl: string | null;
   }> = [];
   let hasIssue = false;
   let subtotal = 0;
@@ -114,6 +117,7 @@ function computeSubtotalAndAdjustments(
       productId: row.product.id,
       quantity: availableQty,
       unitPrice,
+      imageUrl: row.product.imageUrl ?? null,
     });
     subtotal += unitPrice * availableQty;
   }
@@ -160,7 +164,7 @@ export async function createOrderFromCart(
       id: true,
       name: true,
       stock: true,
-      product: { select: { id: true, name: true, active: true, price: true } },
+      product: { select: { id: true, name: true, active: true, price: true, imageUrl: true } },
     },
   });
   const rowsById = new Map<string, VariantRow>(rows.map((r) => [r.id, r as VariantRow]));
@@ -221,6 +225,7 @@ export async function createOrderFromCart(
             create: sorted.map((line) => ({
               quantity: line.quantity,
               unitPrice: line.unitPrice,
+              imageUrl: line.imageUrl,
               colorId: line.colorId,
               productId: line.productId,
             })),
@@ -261,7 +266,7 @@ export async function createOrderFromCart(
           id: true,
           name: true,
           stock: true,
-          product: { select: { id: true, name: true, active: true, price: true } },
+          product: { select: { id: true, name: true, active: true, price: true, imageUrl: true } },
         },
       });
       const freshById = new Map<string, VariantRow>(freshRows.map((r) => [r.id, r as VariantRow]));

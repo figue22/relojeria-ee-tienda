@@ -90,3 +90,9 @@ La pantalla 13 del Sprint 0 y los mockups WEB 06/MÓVIL 06 describen además fot
 - Usar `public/images/QuienesSomos.jpeg` como foto principal.
 - Usar la URL confirmada de Facebook y conservar el WhatsApp y el Instagram vigentes.
 - Una sola página `/quienes-somos`, sin CMS ni rutas adicionales.
+
+## Actualización por spec 019 (2026-11-25)
+
+- Los requisitos y criterios anteriores se conservan como registro histórico de HU-30; no se reescribe la decisión original.
+- La foto principal dejó de ser fija: ahora se resuelve desde `SiteImage` con clave `aboutHero`, administrable en `/admin/site-images`. `public/images/QuienesSomos.jpeg` permanece como valor predeterminado y respaldo.
+- Dirección, horario, presentación, Facebook, Instagram, WhatsApp, tarjeta de entrega y botones siguen rigiéndose por esta spec.

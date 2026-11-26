@@ -1,13 +1,21 @@
 import Image from "next/image";
+import { listSiteImages } from "@/lib/admin/site-images";
+import { prisma } from "@/lib/db";
 import { site } from "@/lib/site";
+import { getDefaultSiteImage } from "@/lib/site-images";
 
-export function Footer() {
+export async function Footer() {
+  const siteImages = await listSiteImages(prisma);
+  const footerImage =
+    siteImages.find((image) => image.key === "footerFeature") ??
+    getDefaultSiteImage("footerFeature");
+
   return (
     <footer className="site-footer">
       <div className="footer-feature" aria-hidden="true">
         <Image
-          src="/images/Imagen5.jpeg"
-          alt=""
+          src={footerImage.src}
+          alt={footerImage.alt}
           fill
           sizes="100vw"
           className="footer-feature-image"

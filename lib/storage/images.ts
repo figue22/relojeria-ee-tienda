@@ -21,17 +21,21 @@ function configureCloudinary() {
   return cloudinary;
 }
 
-export async function uploadProductImage(file: File): Promise<string> {
+async function uploadImage(
+  file: File,
+  folder: string,
+  errorMessage: string,
+): Promise<string> {
   const client = configureCloudinary();
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
 
   return await new Promise<string>((resolve, reject) => {
     const stream = client.uploader.upload_stream(
-      { folder: "relojeria-ee/products", resource_type: "image" },
+      { folder, resource_type: "image" },
       (error, result) => {
         if (error || !result?.secure_url) {
-          reject(new Error("No se pudo subir la imagen del producto."));
+          reject(new Error(errorMessage));
           return;
         }
         resolve(result.secure_url);
@@ -40,4 +44,20 @@ export async function uploadProductImage(file: File): Promise<string> {
 
     stream.end(buffer);
   });
+}
+
+export async function uploadProductImage(file: File): Promise<string> {
+  return uploadImage(
+    file,
+    "relojeria-ee/products",
+    "No se pudo subir la imagen del producto.",
+  );
+}
+
+export async function uploadSiteImage(file: File): Promise<string> {
+  return uploadImage(
+    file,
+    "relojeria-ee/site",
+    "No se pudo subir la imagen del sitio.",
+  );
 }

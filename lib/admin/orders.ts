@@ -81,6 +81,7 @@ export type AdminOrderDetail = {
     unitPrice: number;
     productName: string;
     colorName: string;
+    imageUrl: string | null;
   }>;
 };
 
@@ -166,6 +167,16 @@ export function getStatusTimestampField(
 
 export function isOrderModifiable(status: OrderStatus): boolean {
   return status !== "CANCELED" && status !== "DELIVERED";
+}
+
+export function resolveOrderItemImageUrl(
+  snapshot: unknown,
+  current: unknown,
+): string | null {
+  const snapshotUrl = typeof snapshot === "string" ? snapshot.trim() : "";
+  if (snapshotUrl) return snapshotUrl;
+  const currentUrl = typeof current === "string" ? current.trim() : "";
+  return currentUrl || null;
 }
 
 export function normalizeAdminOrderQuery(value: unknown): string {
@@ -270,7 +281,8 @@ export async function getAdminOrderDetail(
           id: true,
           quantity: true,
           unitPrice: true,
-          product: { select: { name: true } },
+          imageUrl: true,
+          product: { select: { name: true, imageUrl: true } },
           color: { select: { name: true } },
         },
       },
@@ -306,6 +318,7 @@ export async function getAdminOrderDetail(
       unitPrice: Number(item.unitPrice),
       productName: item.product.name,
       colorName: item.color.name,
+      imageUrl: resolveOrderItemImageUrl(item.imageUrl, item.product.imageUrl),
     })),
   };
 }

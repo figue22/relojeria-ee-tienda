@@ -9,6 +9,7 @@ import {
   calculateOrderTotal,
   isValidOrderStatus,
   isOrderModifiable,
+  resolveOrderItemImageUrl,
 } from "../lib/admin/orders.ts";
 
 test("isValidOrderStatus accepts known statuses", () => {
@@ -58,6 +59,13 @@ test("calculateOrderTotal sums item totals plus shipping", () => {
     { unitPrice: 50000, quantity: 1 },
   ], 6000);
   assert.equal(total, 256000);
+});
+
+test("resolveOrderItemImageUrl prefers snapshot and falls back to current image", () => {
+  assert.equal(resolveOrderItemImageUrl("snapshot.jpg", "current.jpg"), "snapshot.jpg");
+  assert.equal(resolveOrderItemImageUrl(null, "current.jpg"), "current.jpg");
+  assert.equal(resolveOrderItemImageUrl("   ", "current.jpg"), "current.jpg");
+  assert.equal(resolveOrderItemImageUrl(null, null), null);
 });
 
 
