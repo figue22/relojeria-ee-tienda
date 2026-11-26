@@ -1,6 +1,6 @@
 # Spec 020 — Imágenes de iPhone en el panel
 
-Estado: implementada y verificada localmente; pendiente de PR
+Estado: implementada y verificada localmente; PR #54 pendiente de revisión/merge
 
 ## Contexto y objetivo
 El administrador toma las fotos de los productos con un iPhone. De forma predeterminada, el iPhone puede guardarlas en HEIC/HEIF, formato que hoy no es aceptado por el panel. Además, las fotos originales suelen superar el tamaño que conviene enviar al servidor. El objetivo es que el administrador pueda seleccionar esas fotos directamente y publicarlas sin prepararlas manualmente, conservando la composición y reduciendo el peso.
