@@ -50,4 +50,5 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 - Ejecutado el 2026-11-26 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto y `npm.cmd test` 200/200 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), incluidas spec 019 y dos pruebas de formato determinista de fechas admin.
 - Sin `DATABASE_URL`, las pruebas con `PrismaClient` o `lib/db.ts` usan `skip: !hasDb && "DATABASE_URL no configurada"`; se verificó la guarda en los diez archivos de integración.
 - CI confirmado el 2026-11-25 en PR #47: dos ejecuciones de `lint-build-test` en verde (1m29s y 1m21s).
+- CI confirmado el 2026-11-26 en PR #53: dos ejecuciones de `lint-build-test` en verde (1m51s y 1m52s).
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.

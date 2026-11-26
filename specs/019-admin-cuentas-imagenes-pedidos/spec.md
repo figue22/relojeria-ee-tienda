@@ -1,6 +1,6 @@
 # Spec 019 — Cuentas admin, imágenes del sitio y fotos en pedidos
 
-Estado: aprobada; implementada; pendiente de PR/revisión/merge
+Estado: aprobada; implementada; PR #53 abierto con CI en verde, pendiente de revisión/merge
 
 ## Contexto y objetivo
 

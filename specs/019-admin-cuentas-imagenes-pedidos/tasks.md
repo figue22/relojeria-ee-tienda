@@ -1,6 +1,6 @@
 # Tareas 019 — Cuentas admin, imágenes del sitio y fotos en pedidos
 
-Estado: aprobado; T1-T9 completas; T10 con validación local completada, pendiente de CI/PR/merge
+Estado: aprobado; T1-T9 completas; T10 con validación local y CI en verde (PR #53), pendiente de revisión/merge
 
 - [x] **T1. Base y aprobación.** RF-01–RF-16
   - Hecho cuando: rama `feat/sprint-7-admin-imagenes-pedidos` creada desde `main`, spec 019 aprobada y plan/tareas creados y aprobados.

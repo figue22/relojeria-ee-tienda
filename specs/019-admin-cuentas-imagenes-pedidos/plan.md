@@ -1,6 +1,6 @@
 # Plan 019 — Cuentas admin, imágenes del sitio y fotos en pedidos
 
-Estado: aprobado; implementado; pendiente de PR/revisión/merge
+Estado: aprobado; implementado; PR #53 abierto con CI en verde, pendiente de revisión/merge
 
 ## 1) Resumen técnico
 
