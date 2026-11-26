@@ -1,6 +1,6 @@
 # Plan — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T1 completada
+Estado: aprobado; T2 completada
 
 ## Archivos y responsabilidades
 

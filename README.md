@@ -143,11 +143,15 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 
 | `AUTH_SECRET` | Secreto de Auth.js para las sesiones |
 
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales usadas por `npm run admin:create` para crear el administrador inicial; las cuentas adicionales se gestionan desde `/admin/accounts` (no se versionan) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales usadas por `npm run admin:create` para crear el administrador inicial; no se configuran en Netlify; las cuentas adicionales se gestionan desde `/admin/accounts` (no se versionan) |
+
+| `ADMIN_NAME` | Nombre opcional del administrador inicial usado por `npm run admin:create` |
 
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número del negocio que recibe los pedidos, en formato internacional (57 + 10 dígitos) |
 
 | `PAYMENT_TIMEOUT_HOURS` | Horas que tiene el cliente para pagar (3) |
+
+| `NEXT_PUBLIC_BASE_URL`, `NEXTAUTH_URL` | URL HTTPS pública de Netlify; `NEXT_PUBLIC_*` se incorpora durante el build y requiere un nuevo deploy si cambia |
 
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Subida de imágenes |
 
@@ -276,6 +280,17 @@ docs: actualiza el README
 **Definición de «Hecho»:** cumple los criterios de aceptación, está revisada y fusionada, tiene pruebas donde hay lógica crítica (precios, stock, permisos), funciona en celular y escritorio, no expone secretos y está desplegada y verificada en pruebas.
 
  
+
+## Despliegue (HU-28, spec 021)
+
+- Plataforma: Netlify en plan gratuito, por decisión del cliente. Sustituye la recomendación previa de Vercel Pro para uso comercial; las condiciones y límites del plan deben revisarse antes de agotarlos.
+- Dirección pública: la URL HTTPS que asigne Netlify. No se compra ni configura dominio propio.
+- Repositorio y rama: el sitio se conecta a `figue22/relojeria-ee-tienda` y publica desde `main`. Netlify detecta Next.js; no se requiere `netlify.toml`.
+- Variables: se configuran solo en el panel de Netlify. Son obligatorias `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `PAYMENT_TIMEOUT_HOURS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`, `NEXT_PUBLIC_BASE_URL` y `NEXTAUTH_URL`. Opcionales: `CUSTOMER_EMAIL_FROM`, `RATE_LIMIT_HASH_SECRET` y `ADMIN_NAME`. Nunca se versionan.
+- Antes del primer deploy: ejecutar `npx prisma migrate deploy` contra la base de datos de producción, verificar `npx prisma migrate status` sin pendientes, confirmar dos cuentas administrativas y tres imágenes del sitio, y no ejecutar seed. El catálogo queda vacío para que el cliente cargue el suyo.
+- Correo y legal: el destinatario de avisos admin usa la cuenta Resend del cliente. Los textos legales de garantía, términos, datos personales y devoluciones están revisados y aprobados.
+- Verificación mínima: CI en verde, HTTPS, rutas públicas, login admin, pedido controlado con enlace `wa.me` y limpieza posterior del producto/pedido de prueba. La URL real y la evidencia se registran en `docs/plan-de-pruebas.md`.
+- Reversión: ante un deploy fallido, publicar un deploy anterior de Netlify o revertir el commit y volver a publicar desde `main`. Para datos, restaurar el backup de la base de datos; no ejecutar `prisma migrate reset` en producción.
 
 ## Plan de sprints (2 semanas cada uno)
 
