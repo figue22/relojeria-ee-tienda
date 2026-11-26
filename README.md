@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52) y spec 019 implementada en rama `feat/sprint-7-admin-imagenes-pedidos` con QA local y CI en verde (lint/build/200 pruebas, revisión visual 360/1280 y PR #53), pendiente de revisión/merge (HU-28 pendiente).
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52), spec 019 mergeada (PR #53, CI en verde) y spec 020 mergeada (PR #54, CI en verde, lint/build/207 pruebas y QA visual 360/1280); HU-28 pendiente de despliegue.
 
 
  
