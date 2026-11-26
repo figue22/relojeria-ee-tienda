@@ -14,7 +14,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 | Límites de subida de imágenes | Cumple | lib/admin/product-image.ts, lib/admin/site-images.ts, lib/storage/images.ts, app/admin/(panel)/products/actions.ts, app/admin/(panel)/site-images/actions.ts | JPG/PNG/WebP o HEIC/HEIF del iPhone convertido en navegador, máx 4 MB, validado en servidor para productos e imágenes del sitio. |
 | Registro de despacho HU-25 | Cumple | lib/admin/shipping.ts, lib/admin/orders.ts, app/admin/(panel)/orders/actions.ts | Acción admin en servidor; valida guía; `updateMany` condicionado; no cambia precios ni stock. |
 | Correo/WhatsApp al cliente | Cumple con configuración opcional | lib/email/customer-shipping-email.ts, lib/whatsapp/shipping-message.ts | Sin dominio verificado se omite correo y se ofrece enlace `wa.me`; logs sin PII. |
-| Secretos y configuración | Cumple | .env.example, .gitignore ignora .env*, no secretos hardcodeados en código revisado | Mantener secretos solo en entorno/Vercel. |
+| Secretos y configuración | Cumple | .env.example, .gitignore ignora .env*, no secretos hardcodeados en código revisado | Mantener secretos solo en entorno/Netlify. |
 | Datos de pago | Cumple (MVP) | Spec/README/AGENTS: sin pasarela; no se solicitan datos de tarjeta | No almacenar ni registrar datos de tarjeta/cuenta. |
 | Logs y PII | Cumple con observación | lib/email/admin-order-backup.ts, lib/email/customer-shipping-email.ts | Solo orderId/status en warnings; no registrar PII/secrets/tokens ni payloads completos. |
 | Dependencias/config despliegue | Pendiente operativo | package.json, CI/lint/build/test | Ejecutar auditoría de dependencias y revisar headers/CSP/HSTS antes de producción final. |
@@ -76,7 +76,7 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 ## 8) Dependencias y configuración
 
 - Ejecutar npm.cmd run lint, npm.cmd run build, npm.cmd test antes de PR.
-- Pendiente recomendado antes de salida real: npm audit/revisión dependencias, política de headers (CSP/HSTS) en Vercel, rotación de secretos, verificación HTTPS y backups DB.
+- Pendiente recomendado antes de salida real: npm audit/revisión dependencias, política de headers (CSP/HSTS) en Netlify, rotación de secretos, verificación HTTPS y backups DB.
 
 ## Verificación funcional HU-27 (2026-11-25)
 

@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52), spec 019 mergeada (PR #53, CI en verde) y spec 020 mergeada (PR #54, CI en verde, lint/build/207 pruebas y QA visual 360/1280); HU-28 pendiente de despliegue.
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final aprobada. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52), spec 019 mergeada (PR #53, CI en verde) y spec 020 mergeada (PR #54, CI en verde, lint/build/207 pruebas y QA visual 360/1280); HU-28 pendiente de despliegue.
 
 
  
@@ -63,7 +63,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 | Correos de respaldo | Resend |
 
-| Hosting | Vercel (plan Pro para uso comercial) |
+| Hosting | Netlify plan gratuito (decisión del cliente; sustituye la recomendación previa de Vercel Pro), URL HTTPS sin dominio propio |
 
 | Calidad | ESLint, pruebas automáticas y GitHub Actions |
 
@@ -124,7 +124,7 @@ CI (`.github/workflows/ci.yml`) usa Node 24, levanta PostgreSQL temporal, aplica
 
 - **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
 - **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
-- **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad está propuesta con referencia a Ley 1480/2011 y Ley 1581/2012; queda pendiente la revisión legal final antes de cerrar la HU.
+- **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad usa como referencia Ley 1480/2011 y Ley 1581/2012; la revisión legal final fue aprobada por el cliente.
 - **Cuentas, imágenes del sitio y fotos en pedidos (spec 019)**: `/admin/accounts` lista y crea cuentas administrativas equivalentes con contraseña cifrada; `/admin/site-images` reemplaza el hero del catálogo, el bloque superior del footer y la foto de «Quiénes somos» mediante Cloudinary, conservando la imagen anterior ante validación fallida o error de carga; el catálogo, el footer y «Quiénes somos» leen la imagen configurada con respaldo en `lib/site-images.ts`; cada `OrderItem` guarda `imageUrl` y el detalle admin muestra esa foto histórica con respaldo a la imagen actual.
 - **Fotos de iPhone en el panel (spec 020)**: los formularios de producto e imágenes del sitio aceptan HEIC/HEIF, convierten y redimensionan en el navegador antes de enviar (1600 px para producto, 2000 px para sitio), muestran la imagen preparada y permiten configurar el iPhone en JPEG compatible si la conversión falla; el servidor valida el archivo resultante hasta 4 MB.
 ## Variables de entorno
