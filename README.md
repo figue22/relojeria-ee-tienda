@@ -6,7 +6,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 
 
-> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final pendiente. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52), spec 019 mergeada (PR #53, CI en verde) y spec 020 mergeada (PR #54, CI en verde, lint/build/207 pruebas y QA visual 360/1280); HU-28 pendiente de despliegue.
+> **Estado:** Sprints 1-5 completados y mergeados en `main` (HU-01 a HU-23 y HU-31). Sprint 6: HU-11, HU-25 (PR #46), HU-26 (PR #47) y HU-27 mergeados; HU-29 (PR #49) mergeada con revisión legal final aprobada. HU-24 descartada por decisión del cliente: Sprint 6 cerrado; Sprint 7 en curso con HU-30 mergeada (PR #51), spec 018 mergeada (PR #52), spec 019 mergeada (PR #53, CI en verde) y spec 020 mergeada (PR #54, CI en verde, lint/build/207 pruebas y QA visual 360/1280); HU-28 pendiente de despliegue.
 
 
  
@@ -63,7 +63,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 | Correos de respaldo | Resend |
 
-| Hosting | Vercel (plan Pro para uso comercial) |
+| Hosting | Netlify plan gratuito (decisión del cliente; sustituye la recomendación previa de Vercel Pro), URL HTTPS sin dominio propio |
 
 | Calidad | ESLint, pruebas automáticas y GitHub Actions |
 
@@ -124,7 +124,7 @@ CI (`.github/workflows/ci.yml`) usa Node 24, levanta PostgreSQL temporal, aplica
 
 - **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
 - **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
-- **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad está propuesta con referencia a Ley 1480/2011 y Ley 1581/2012; queda pendiente la revisión legal final antes de cerrar la HU.
+- **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad usa como referencia Ley 1480/2011 y Ley 1581/2012; la revisión legal final fue aprobada por el cliente.
 - **Cuentas, imágenes del sitio y fotos en pedidos (spec 019)**: `/admin/accounts` lista y crea cuentas administrativas equivalentes con contraseña cifrada; `/admin/site-images` reemplaza el hero del catálogo, el bloque superior del footer y la foto de «Quiénes somos» mediante Cloudinary, conservando la imagen anterior ante validación fallida o error de carga; el catálogo, el footer y «Quiénes somos» leen la imagen configurada con respaldo en `lib/site-images.ts`; cada `OrderItem` guarda `imageUrl` y el detalle admin muestra esa foto histórica con respaldo a la imagen actual.
 - **Fotos de iPhone en el panel (spec 020)**: los formularios de producto e imágenes del sitio aceptan HEIC/HEIF, convierten y redimensionan en el navegador antes de enviar (1600 px para producto, 2000 px para sitio), muestran la imagen preparada y permiten configurar el iPhone en JPEG compatible si la conversión falla; el servidor valida el archivo resultante hasta 4 MB.
 ## Variables de entorno
@@ -143,11 +143,15 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 
 | `AUTH_SECRET` | Secreto de Auth.js para las sesiones |
 
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales usadas por `npm run admin:create` para crear el administrador inicial; las cuentas adicionales se gestionan desde `/admin/accounts` (no se versionan) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales usadas por `npm run admin:create` para crear el administrador inicial; no se configuran en Netlify; las cuentas adicionales se gestionan desde `/admin/accounts` (no se versionan) |
+
+| `ADMIN_NAME` | Nombre opcional del administrador inicial usado por `npm run admin:create` |
 
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número del negocio que recibe los pedidos, en formato internacional (57 + 10 dígitos) |
 
 | `PAYMENT_TIMEOUT_HOURS` | Horas que tiene el cliente para pagar (3) |
+
+| `NEXT_PUBLIC_BASE_URL`, `NEXTAUTH_URL` | URL HTTPS pública de Netlify; `NEXT_PUBLIC_*` se incorpora durante el build y requiere un nuevo deploy si cambia |
 
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Subida de imágenes |
 
@@ -276,6 +280,18 @@ docs: actualiza el README
 **Definición de «Hecho»:** cumple los criterios de aceptación, está revisada y fusionada, tiene pruebas donde hay lógica crítica (precios, stock, permisos), funciona en celular y escritorio, no expone secretos y está desplegada y verificada en pruebas.
 
  
+
+## Despliegue (HU-28, spec 021)
+
+- Plataforma: Netlify en plan gratuito, por decisión del cliente. Sustituye la recomendación previa de Vercel Pro para uso comercial; las condiciones y límites del plan deben revisarse antes de agotarlos.
+- Dirección pública: la URL HTTPS que asigne Netlify. No se compra ni configura dominio propio.
+- Repositorio y rama: el sitio se conecta a `figue22/relojeria-ee-tienda` y publica desde `main`. Netlify detecta Next.js; no se requiere `netlify.toml`.
+- Variables: se configuran solo en el panel de Netlify. Son obligatorias `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `PAYMENT_TIMEOUT_HOURS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`, `NEXT_PUBLIC_BASE_URL` y `NEXTAUTH_URL`. Opcionales: `CUSTOMER_EMAIL_FROM`, `RATE_LIMIT_HASH_SECRET` y `ADMIN_NAME`. Nunca se versionan.
+- Antes del primer deploy: ejecutar `npx prisma migrate deploy` contra la base de datos de producción, verificar `npx prisma migrate status` sin pendientes, confirmar dos cuentas administrativas y tres imágenes del sitio, y no ejecutar seed. El catálogo queda vacío para que el cliente cargue el suyo.
+- Correo y legal: el destinatario de avisos admin usa la cuenta Resend del cliente. Los textos legales de garantía, términos, datos personales y devoluciones están revisados y aprobados.
+- Encabezados: `next.config.mjs` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` para rutas y funciones de Next.js en Netlify; `public/_headers` queda como referencia para archivos estáticos. Se verifica sobre la URL real tras el despliegue.
+- Verificación mínima: CI en verde, HTTPS, rutas públicas, login admin, pedido controlado con enlace `wa.me` y limpieza posterior del producto/pedido de prueba. La URL real y la evidencia se registran en `docs/plan-de-pruebas.md`.
+- Reversión: ante un deploy fallido, publicar un deploy anterior de Netlify o revertir el commit y volver a publicar desde `main`. Para datos, restaurar el backup de la base de datos; no ejecutar `prisma migrate reset` en producción.
 
 ## Plan de sprints (2 semanas cada uno)
 
