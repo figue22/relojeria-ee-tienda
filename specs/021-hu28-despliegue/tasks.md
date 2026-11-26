@@ -1,6 +1,6 @@
 # Tareas — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T4 corregida; T5 y T6 completadas; T7 en curso
+Estado: aprobado; T9 completada
 
 - [x] **T1. Base SDD y rama de trabajo.** RF-01 a RF-10
   - Hecho cuando: `spec.md`, `plan.md` y `tasks.md` existen en `specs/021-hu28-despliegue/`, están aprobados y la rama `feat/sprint-7-hu28-despliegue` nace de `main`.
@@ -20,13 +20,13 @@ Estado: aprobado; T4 corregida; T5 y T6 completadas; T7 en curso
 - [x] **T6. Base de datos de producción.** RF-03
   - Hecho cuando: `DATABASE_URL` apunta a la BD prevista, `npx prisma migrate status` no reporta pendientes, `npx prisma migrate deploy` se ejecutó si hacía falta, y la BD tiene dos cuentas admin, tres `SiteImage` y catálogo vacío sin seed.
 
-- [ ] **T7. Despliegue y HTTPS.** RF-01, RF-02, RF-10, RNF-01, RNF-05
+- [x] **T7. Despliegue y HTTPS.** RF-01, RF-02, RF-10, RNF-01, RNF-05
   - Hecho cuando: Netlify publica desde `main` con build en verde; la URL pública responde por HTTPS sin dominio propio; `/`, `/productos`, `/quienes-somos`, `/legales` y `/admin/login` cargan sin errores y se revisan a 360 px y 1280 px.
 
-- [ ] **T8. Smoke test funcional y limpieza.** RF-05, RF-06, RF-07, RF-08, RF-10
+- [x] **T8. Smoke test funcional y limpieza.** RF-05, RF-06, RF-07, RF-08, RF-10
   - Hecho cuando: con datos controlados se crea pedido, se descuenta stock, se genera enlace `wa.me`, se verifica login admin y rutas de productos/marcas/pedidos, se confirma aviso Resend si el proveedor responde, se revisan textos legales aprobados y se eliminan pedido, ítems, color, producto y marca de prueba dejando catálogo vacío.
 
-- [ ] **T9. Cierre documental y PR.** RF-09, RNF-07
+- [x] **T9. Cierre documental y PR.** RF-09, RNF-07
   - Hecho cuando: `docs/plan-de-pruebas.md` registra URL real, fecha, resultados y pendientes; `README.md`, `AGENTS.md` y `MEMORY.md` quedan actualizados con el despliegue real; el PR incluye solo archivos de la spec y documentación, excluye `opencode.json`, `Docs_Proyecto/Planeacion/imagenes/` y secretos, y se mergea a `main`.
 
 ## Orden de dependencia
