@@ -284,13 +284,13 @@ docs: actualiza el README
 ## Despliegue (HU-28, spec 021)
 
 - Plataforma: Netlify en plan gratuito, por decisión del cliente. Sustituye la recomendación previa de Vercel Pro para uso comercial; las condiciones y límites del plan deben revisarse antes de agotarlos.
-- Dirección pública: la URL HTTPS que asigne Netlify. No se compra ni configura dominio propio.
+- Dirección pública: `https://relojeria-ee-tienda.netlify.app`. No se compra ni configura dominio propio.
 - Repositorio y rama: el sitio se conecta a `figue22/relojeria-ee-tienda` y publica desde `main`. Netlify detecta Next.js; no se requiere `netlify.toml`.
 - Variables: se configuran solo en el panel de Netlify. Son obligatorias `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `PAYMENT_TIMEOUT_HOURS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `ADMIN_NOTIFICATION_EMAIL`, `NEXT_PUBLIC_BASE_URL` y `NEXTAUTH_URL`. Opcionales: `CUSTOMER_EMAIL_FROM`, `RATE_LIMIT_HASH_SECRET` y `ADMIN_NAME`. Nunca se versionan.
 - Antes del primer deploy: ejecutar `npx prisma migrate deploy` contra la base de datos de producción, verificar `npx prisma migrate status` sin pendientes, confirmar dos cuentas administrativas y tres imágenes del sitio, y no ejecutar seed. El catálogo queda vacío para que el cliente cargue el suyo.
 - Correo y legal: el destinatario de avisos admin usa la cuenta Resend del cliente. Los textos legales de garantía, términos, datos personales y devoluciones están revisados y aprobados.
-- Encabezados: `next.config.mjs` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` para rutas y funciones de Next.js en Netlify; `public/_headers` queda como referencia para archivos estáticos. Se verifica sobre la URL real tras el despliegue.
-- Verificación mínima: CI en verde, HTTPS, rutas públicas, login admin, pedido controlado con enlace `wa.me` y limpieza posterior del producto/pedido de prueba. La URL real y la evidencia se registran en `docs/plan-de-pruebas.md`.
+- Encabezados: `next.config.mjs` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` para rutas y funciones de Next.js en Netlify; `public/_headers` queda como referencia para archivos estáticos. Verificados en el deploy `6b087dced4fc0812f416ab7c` sobre la URL real.
+- Verificación mínima completada el 2026-11-26: CI en verde, HTTPS, rutas públicas, login admin, pedido controlado con enlace `wa.me`, transiciones de estado y limpieza del pedido/producto/marca de prueba; catálogo y pedidos quedaron vacíos. La URL real y la evidencia se registran en `docs/plan-de-pruebas.md`.
 - Reversión: ante un deploy fallido, publicar un deploy anterior de Netlify o revertir el commit y volver a publicar desde `main`. Para datos, restaurar el backup de la base de datos; no ejecutar `prisma migrate reset` en producción.
 
 ## Plan de sprints (2 semanas cada uno)
