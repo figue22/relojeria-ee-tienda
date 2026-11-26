@@ -1,6 +1,6 @@
 # Tareas — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T2 completada; T3 en curso
+Estado: aprobado; T3 completada; T4 en curso
 
 - [x] **T1. Base SDD y rama de trabajo.** RF-01 a RF-10
   - Hecho cuando: `spec.md`, `plan.md` y `tasks.md` existen en `specs/021-hu28-despliegue/`, están aprobados y la rama `feat/sprint-7-hu28-despliegue` nace de `main`.
@@ -8,7 +8,7 @@ Estado: aprobado; T2 completada; T3 en curso
 - [x] **T2. Variables y documentación previa.** RF-02, RF-03, RF-09, RNF-02, RNF-07
   - Hecho cuando: `.env.example` incluye `NEXT_PUBLIC_BASE_URL`, `NEXTAUTH_URL` y `ADMIN_NAME` opcional sin valores reales; `README.md`, `AGENTS.md`, `docs/constitution.md` y `MEMORY.md` reflejan Netlify Free, URL HTTPS sin dominio propio, legal aprobada y Resend del cliente.
 
-- [ ] **T3. Gates de calidad y seguridad.** RF-10, RNF-03, RNF-04
+- [x] **T3. Gates de calidad y seguridad.** RF-10, RNF-03, RNF-04
   - Hecho cuando: lint, build, suite completa de pruebas y CI están en verde sin omitidas; se registra `npm audit --omit=dev --audit-level=moderate`; `docs/seguridad.md` y `docs/plan-de-pruebas.md` incluyen secretos en Netlify, HTTPS, headers, backup de BD y hallazgos no bloqueantes.
 
 - [ ] **T4. Encabezados HTTP compatibles.** RNF-04

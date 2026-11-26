@@ -46,10 +46,19 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 - No se usan secretos ni datos personales reales en fixtures.
 - Las fechas se pasan explícitamente cuando la lógica depende de “hoy”.
 
+## Gates previos al despliegue (spec 021)
+
+- Hosting: Netlify Free, URL HTTPS sin dominio propio.
+- Ramas y CI: rama `feat/sprint-7-hu28-despliegue`, ejecución `45870807521` en verde con lint, build y suite completa.
+- Auditoría: `npm.cmd audit --omit=dev --audit-level=moderate` reportó 2 hallazgos preexistentes de `next`/`postcss`; no se aplicó `npm audit fix --force` por ser breaking change.
+- Antes de publicar: verificar secretos en Netlify, migraciones aplicadas, dos cuentas admin, tres `SiteImage`, catálogo vacío y encabezados HTTP.
+- Después de publicar: registrar URL real, HTTPS, rutas públicas, login admin, pedido controlado con `wa.me`, limpieza del pedido de prueba y evidencia visual 360/1280.
+
 ## Resultado de ejecución
 
-- Ejecutado el 2026-11-26 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto y `npm.cmd test` 200/200 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), incluidas spec 019 y dos pruebas de formato determinista de fechas admin.
+- Ejecutado el 2026-11-26 con `DATABASE_URL`: `npm.cmd run lint` sin advertencias ni errores, `npm.cmd run build` correcto y `npm.cmd test` 207/207 (0 fallos, 0 omitidas, 0 canceladas, 0 todo), incluidas spec 019, spec 020 y dos pruebas de formato determinista de fechas admin.
 - Sin `DATABASE_URL`, las pruebas con `PrismaClient` o `lib/db.ts` usan `skip: !hasDb && "DATABASE_URL no configurada"`; se verificó la guarda en los diez archivos de integración.
 - CI confirmado el 2026-11-25 en PR #47: dos ejecuciones de `lint-build-test` en verde (1m29s y 1m21s).
 - CI confirmado el 2026-11-26 en PR #53: dos ejecuciones de `lint-build-test` en verde (1m51s y 1m52s).
+- CI confirmado el 2026-11-26 en la rama `feat/sprint-7-hu28-despliegue`: ejecución `45870807521` en verde (1m30s) antes del despliegue.
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.
