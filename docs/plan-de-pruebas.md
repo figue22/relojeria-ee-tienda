@@ -62,3 +62,9 @@ En CI se usa Node 24, un servicio PostgreSQL temporal, `DATABASE_URL` apuntando 
 - CI confirmado el 2026-11-26 en PR #53: dos ejecuciones de `lint-build-test` en verde (1m51s y 1m52s).
 - CI confirmado el 2026-11-26 en la rama `feat/sprint-7-hu28-despliegue`: ejecución `45870807521` en verde (1m30s) antes del despliegue.
 - Los warnings `MODULE_TYPELESS_PACKAGE_JSON` son informativos y no bloquean la suite.
+- Despliegue publicado el 2026-11-26: ID `6b087a28a9e1b188db39e2c5`, `main` @`dfb3597`, build 56 s, 1 función, 1 edge function, 1 regla de headers y 3 redirects sin errores.
+- Verificación HTTPS sobre `https://relojeria-ee-tienda.netlify.app`: `/`, `/quienes-somos`, `/legales`, `/carrito` y `/admin/login` responden 200; `/admin` redirige 307 a `/admin/login?callbackUrl=%2Fadmin`; home sin mensajes de error en consola.
+- Verificación responsive en la URL pública: 360 px y 1280 px sin desbordamiento horizontal (`scrollWidth <= innerWidth`); menú móvil presente a 360 px.
+- Hallazgo de headers: en el primer deploy se recibieron HSTS y `X-Content-Type-Options`, pero no `X-Frame-Options` ni `Referrer-Policy`, porque `public/_headers` no se copia al publish dir `.next` de Netlify. Corregido en `next.config.mjs`; queda revalidar los cuatro headers tras el siguiente deploy.
+- Tras el ajuste de `next.config.mjs`: `npm.cmd run lint`, `npm.cmd run build` y `npm.cmd test` 207/207 en verde, sin fallos ni omitidas.
+- `npx.cmd next start -p 3100` sobre el build local confirmó los cuatro headers (HSTS con `preload`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin`) en `/`.

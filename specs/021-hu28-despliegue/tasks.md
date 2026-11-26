@@ -1,6 +1,6 @@
 # Tareas — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T4 completada; T5 en curso
+Estado: aprobado; T4 corregida; T5 y T6 completadas; T7 en curso
 
 - [x] **T1. Base SDD y rama de trabajo.** RF-01 a RF-10
   - Hecho cuando: `spec.md`, `plan.md` y `tasks.md` existen en `specs/021-hu28-despliegue/`, están aprobados y la rama `feat/sprint-7-hu28-despliegue` nace de `main`.
@@ -12,12 +12,12 @@ Estado: aprobado; T4 completada; T5 en curso
   - Hecho cuando: lint, build, suite completa de pruebas y CI están en verde sin omitidas; se registra `npm audit --omit=dev --audit-level=moderate`; `docs/seguridad.md` y `docs/plan-de-pruebas.md` incluyen secretos en Netlify, HTTPS, headers, backup de BD y hallazgos no bloqueantes.
 
 - [x] **T4. Encabezados HTTP compatibles.** RNF-04
-  - Hecho cuando: `public/_headers` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` sin bloquear imágenes de Cloudinary ni sesiones; CSP queda documentado como pendiente no bloqueante si interfiere con Next.js.
+  - Hecho cuando: `next.config.mjs` publica HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` en las respuestas de Next.js en Netlify sin bloquear imágenes de Cloudinary ni sesiones; `public/_headers` queda como referencia estática; CSP queda documentado como pendiente no bloqueante si interfiere con Next.js. Se revalida en T7 sobre la URL real.
 
-- [ ] **T5. Sitio y variables de Netlify.** RF-01, RF-02, RNF-02
+- [x] **T5. Sitio y variables de Netlify.** RF-01, RF-02, RNF-02
   - Hecho cuando: con acceso a la cuenta del usuario, el sitio de Netlify está conectado al repositorio oficial, usa la rama `main` y tiene todas las variables obligatorias/opcionales cargadas; ningún secreto aparece en el repo, logs o documentación.
 
-- [ ] **T6. Base de datos de producción.** RF-03
+- [x] **T6. Base de datos de producción.** RF-03
   - Hecho cuando: `DATABASE_URL` apunta a la BD prevista, `npx prisma migrate status` no reporta pendientes, `npx prisma migrate deploy` se ejecutó si hacía falta, y la BD tiene dos cuentas admin, tres `SiteImage` y catálogo vacío sin seed.
 
 - [ ] **T7. Despliegue y HTTPS.** RF-01, RF-02, RF-10, RNF-01, RNF-05

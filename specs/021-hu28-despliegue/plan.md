@@ -1,6 +1,6 @@
 # Plan — Spec 021 (HU-28 despliegue)
 
-Estado: aprobado; T4 completada
+Estado: aprobado; T4 corregida; T7 en curso
 
 ## Archivos y responsabilidades
 
@@ -12,7 +12,8 @@ Estado: aprobado; T4 completada
 - `AGENTS.md`, `MEMORY.md`, `docs/constitution.md`: estado vigente y decisión de hosting (RF-09, RNF-07).
 - `docs/seguridad.md`: checklist de secretos, HTTPS, headers, dependencias y backup de BD aplicado al despliegue real (RNF-02, RNF-04).
 - `docs/plan-de-pruebas.md`: registro de CI, smoke test y URL verificada (RF-10, RNF-03).
-- `public/_headers`: encabezados HTTP mínimos compatibles con Next.js y Cloudinary: HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` (RNF-04). CSP queda documentado como pendiente no bloqueante si su configuración afecta scripts de Next.js.
+- `next.config.mjs`: encabezados HTTP mínimos compatibles con Next.js y Cloudinary para el publish dir `.next` de Netlify: HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` (RNF-04). CSP queda documentado como pendiente no bloqueante si su configuración afecta scripts de Next.js.
+- `public/_headers`: referencia de encabezados para archivos estáticos servidos directamente por Netlify; no es la fuente válida para rutas SSR de Next.js en Runtime v5.
 - Sin `netlify.toml` ni `vercel.json`: la plataforma detecta Next.js y la configuración de build se hace en el panel de Netlify.
 
 ## Funciones puras

@@ -77,8 +77,8 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 
 - Ejecutar `npm.cmd run lint`, `npm.cmd run build` y `npm.cmd test` antes de PR.
 - Auditoría ejecutada el 2026-11-26 con `npm.cmd audit --omit=dev --audit-level=moderate`: 2 hallazgos preexistentes (`next`/`postcss`); el fix exige `next@16.4.6` y es breaking change, por lo que no se aplicó `npm audit fix --force` sin aprobación.
-- Para Netlify: secretos solo en variables del sitio, HTTPS obligatorio, encabezados mínimos en `public/_headers`, rotación de secretos y backup de BD antes de migrar o publicar.
-- CSP avanzado queda documentado como pendiente no bloqueante si interfiere con scripts de Next.js; HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` están en `public/_headers` y se verifican sobre la URL real en T7.
+- Para Netlify: secretos solo en variables del sitio, HTTPS obligatorio, encabezados mínimos en `next.config.mjs`, rotación de secretos y backup de BD antes de migrar o publicar.
+- CSP avanzado queda documentado como pendiente no bloqueante si interfiere con scripts de Next.js; HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` están en `next.config.mjs` y se verifican sobre la URL real en T7. `public/_headers` queda solo como referencia de archivos estáticos porque el publish dir de Next.js en Netlify es `.next`.
 
 ## Verificación funcional HU-27 (2026-11-25)
 
@@ -111,14 +111,14 @@ Alcance: accesos, validaciones, secretos, límites de subida, rate limit de pedi
 - Secretos: se configurarán únicamente en el panel de Netlify; `.env` y `.env*.local` están ignorados y no se registran valores en docs, logs ni PR.
 - Base de datos: hubo backup temporal antes de la limpieza de la BD de trabajo; antes de publicar se debe confirmar backup de la BD de producción, aplicar `npx prisma migrate deploy` y verificar dos cuentas admin, tres `SiteImage` y catálogo vacío.
 - Resend: el destinatario admin usa la cuenta del cliente; se verificará en el smoke test sin imprimir secretos ni PII.
-- Pendiente de verificación en T4/T7: encabezados HTTP y HTTPS sobre la URL real.
+- Verificación inicial en T7: HTTPS y rutas correctas; los encabezados de `public/_headers` no llegaron a las respuestas de Next.js porque no se copia al publish dir `.next`, por lo que se corrige con `next.config.mjs` y se revalida antes de cerrar T4/T7.
 
 ## Hallazgos pendientes
 
 | ID | Severidad | Hallazgo | Estado | Recomendación |
 |---|---:|---|---|---|
 | S-01 | Media | No hay rate limit en otros endpoints públicos | Pendiente | Evaluar en HU futura si aparece abuso. |
-| S-02 | Media | Headers seguridad avanzados no auditados en código | Implementado; verificación en T7 | `public/_headers` configura HSTS/Referrer-Policy y headers mínimos en Netlify; CSP se documenta si interfiere con Next.js. |
+| S-02 | Media | Headers seguridad avanzados no auditados en código | Implementado; revalidación en T7 | `next.config.mjs` configura HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` para Next.js en Netlify; `public/_headers` queda como referencia estática; CSP se documenta si interfiere con Next.js. |
 | S-03 | Baja | Limpieza de OrderRateLimitHit antiguos no automatizada | Pendiente | Job/cron futuro o limpieza periódica por fecha. |
 | S-04 | Baja | Remitente verificado para correo al cliente no configurado | Pendiente operativo | Configurar `CUSTOMER_EMAIL_FROM` cuando exista dominio; mientras tanto usar WhatsApp. |
 | S-05 | Crítica | Vulnerabilidades preexistentes de `next`/`postcss` detectadas por `npm audit` | Documentado | No aplicar `npm audit fix --force` sin aprobación; evaluar actualización a Next 16 en HU/PR separada. |
