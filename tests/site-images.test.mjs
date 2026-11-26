@@ -58,7 +58,7 @@ test("validateSiteImageFile rejects oversized file", () => {
   const result = validateSiteImageFile({
     name: "hero.png",
     type: "image/png",
-    size: 5 * 1024 * 1024 + 1,
+    size: 4 * 1024 * 1024 + 1,
   });
   assert.equal(result.ok, false);
   if (result.ok) return;

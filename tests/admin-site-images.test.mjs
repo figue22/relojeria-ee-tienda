@@ -117,7 +117,7 @@ test("saveSiteImage rejects oversized file without uploading or writing", async 
       file: {
         name: "hero.png",
         type: "image/png",
-        size: 5 * 1024 * 1024 + 1,
+        size: 4 * 1024 * 1024 + 1,
       },
     },
   );

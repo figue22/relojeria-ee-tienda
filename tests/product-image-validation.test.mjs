@@ -23,7 +23,7 @@ test("accepts valid JPG, PNG and WebP within size limit", () => {
     { required: true },
   );
   assert.equal(r.ok, true);
-  assert.ok(MAX_PRODUCT_IMAGE_BYTES === 5 * 1024 * 1024);
+  assert.ok(MAX_PRODUCT_IMAGE_BYTES === 4 * 1024 * 1024);
   assert.deepEqual([...ALLOWED_PRODUCT_IMAGE_TYPES].sort(), [
     "image/jpeg",
     "image/png",
@@ -54,11 +54,11 @@ test("rejects non-allowed image types", () => {
   }
 });
 
-test("rejects images larger than 5 MB", () => {
+test("rejects images larger than 4 MB", () => {
   const r = validateProductImage(
     validMeta({ size: MAX_PRODUCT_IMAGE_BYTES + 1 }),
     { required: true },
   );
   assert.equal(r.ok, false);
-  assert.match(r.error, /5\s*mb|tama/i);
+  assert.match(r.error, /4\s*mb|tama/i);
 });

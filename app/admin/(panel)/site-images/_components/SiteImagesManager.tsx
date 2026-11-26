@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
+import { usePreparedImageInput } from "@/lib/client/usePreparedImageInput";
 import type { SiteImageListItem } from "@/lib/admin/site-images";
 import {
   saveSiteImageAction,
@@ -12,11 +13,19 @@ import {
 const initialState: SiteImageActionState = { ok: false };
 const MESSAGE_TIMEOUT_MS = 4000;
 
-function SubmitButton() {
+function SubmitButton({ preparing }: { preparing: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="admin-button admin-link-button" disabled={pending}>
-      {pending ? "Subiendo..." : "Guardar imagen"}
+    <button
+      type="submit"
+      className="admin-button admin-link-button"
+      disabled={pending || preparing}
+    >
+      {preparing
+        ? "Preparando imagen..."
+        : pending
+          ? "Subiendo..."
+          : "Guardar imagen"}
     </button>
   );
 }
@@ -24,6 +33,12 @@ function SubmitButton() {
 function SiteImageForm({ image }: { image: SiteImageListItem }) {
   const [state, formAction] = useFormState(saveSiteImageAction, initialState);
   const [visibleState, setVisibleState] = useState<SiteImageActionState>(initialState);
+  const {
+    inputProps: fileInputProps,
+    previewUrl,
+    error: imagePrepError,
+    preparing,
+  } = usePreparedImageInput({ maxEdge: 2000, initialUrl: image.src });
 
   useEffect(() => {
     setVisibleState(state);
@@ -36,11 +51,12 @@ function SiteImageForm({ image }: { image: SiteImageListItem }) {
     <article className="admin-site-image-card">
       <div className="admin-site-image-preview">
         <Image
-          src={image.src}
+          src={previewUrl ?? image.src}
           alt={image.label}
           fill
           sizes="(max-width: 899px) 100vw, 33vw"
           className="admin-site-image-preview-image"
+          unoptimized={previewUrl?.startsWith("blob:") ?? false}
         />
       </div>
       <div className="admin-site-image-body">
@@ -55,22 +71,30 @@ function SiteImageForm({ image }: { image: SiteImageListItem }) {
         <form action={formAction} className="admin-form" encType="multipart/form-data">
           <input type="hidden" name="key" value={image.key} />
           <label className="admin-field">
-            <span>Archivo JPG, PNG o WebP (máximo 5 MB)</span>
+            <span>Archivo de imagen (máximo 4 MB)</span>
             <input
               name="file"
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
               className="admin-input"
               required
+              {...fileInputProps}
             />
           </label>
+          <p className="admin-help">
+            JPG, PNG, WebP o foto HEIC del iPhone; se convierte automáticamente.
+            Máximo 4 MB. Si falla: Ajustes → Cámara → Formatos → Más compatible.
+          </p>
+          {imagePrepError ? (
+            <p className="admin-error" role="alert">{imagePrepError}</p>
+          ) : null}
           {visibleState.fieldError ? (
             <p className="admin-error" role="alert">{visibleState.fieldError}</p>
           ) : null}
           {visibleState.ok && visibleState.message ? (
             <p className="admin-success" role="status">{visibleState.message}</p>
           ) : null}
-          <div><SubmitButton /></div>
+          <div><SubmitButton preparing={preparing} /></div>
         </form>
       </div>
     </article>

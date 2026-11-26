@@ -7,7 +7,7 @@
 export type AllowedProductImageType =
   (typeof ALLOWED_PRODUCT_IMAGE_TYPES)[number];
 
-export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_PRODUCT_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export type ImageFileMeta = {
   name?: string;
@@ -54,7 +54,7 @@ export function validateProductImage(
   if (size > MAX_PRODUCT_IMAGE_BYTES) {
     return {
       ok: false,
-      error: "La imagen supera el tamaño máximo permitido de 5 MB.",
+      error: "La imagen supera el tamaño máximo permitido de 4 MB.",
     };
   }
 

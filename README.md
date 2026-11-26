@@ -59,7 +59,7 @@ Tienda web para **Relojería EE** (Colombia). El cliente ve el catálogo, arma u
 
 | Autenticación del administrador | Auth.js |
 
-| Imágenes | Cloudinary o Supabase Storage |
+| Imágenes | Cloudinary o Supabase Storage; `heic-to` en el navegador para fotos HEIC/HEIF del iPhone |
 
 | Correos de respaldo | Resend |
 
@@ -120,12 +120,13 @@ CI (`.github/workflows/ci.yml`) usa Node 24, levanta PostgreSQL temporal, aplica
  
 
 
-## Estado funcional (Sprint 5 - HU-20/HU-23; Sprint 6 - HU-11/HU-26/HU-27/HU-29; spec 019)
+## Estado funcional (Sprint 5 - HU-20/HU-23; Sprint 6 - HU-11/HU-26/HU-27/HU-29; specs 019 y 020)
 
 - **Confirmación de pedido (HU-20)**: tras crear el pedido, el sistema crea una sesión de confirmación opaca en cookie `HttpOnly` (`Secure` en producción, `SameSite=Lax`, expiración corta) y redirige a `/pedido/confirmacion` (URL limpia, sin token). Muestra nº pedido, resumen (productos/envío/total), hora límite de pago, botón “Enviar pedido por WhatsApp” (mismo mensaje HU-18 vía endpoint servidor), “Cómo sigue” y “Volver al catálogo”. Si envío por confirmar, lo indica; si cancelado, muestra “Este pedido fue cancelado”. Si no hay sesión activa/expiró u otro navegador, muestra confirmación no disponible sin filtrar datos. No expone teléfono/dirección completos ni PII en HTML.
 - **Correo de respaldo admin (HU-23)**: al guardar pedido se envía correo best-effort a ADMIN_NOTIFICATION_EMAIL vía RESEND_API_KEY con nº, cliente, teléfono, entrega, productos, total y enlace /admin/pedidos/[id]. Si falla o faltan env vars, el pedido no se afecta y se registra warning sin PII.
 - **Páginas legales (HU-29)**: `/legales` publica garantía, términos, tratamiento de datos personales y devoluciones desde `lib/legal-content.ts`, con anclas y última actualización. El checkout enlaza la casilla de datos a `/legales#datos-personales`. La redacción de términos y privacidad está propuesta con referencia a Ley 1480/2011 y Ley 1581/2012; queda pendiente la revisión legal final antes de cerrar la HU.
 - **Cuentas, imágenes del sitio y fotos en pedidos (spec 019)**: `/admin/accounts` lista y crea cuentas administrativas equivalentes con contraseña cifrada; `/admin/site-images` reemplaza el hero del catálogo, el bloque superior del footer y la foto de «Quiénes somos» mediante Cloudinary, conservando la imagen anterior ante validación fallida o error de carga; el catálogo, el footer y «Quiénes somos» leen la imagen configurada con respaldo en `lib/site-images.ts`; cada `OrderItem` guarda `imageUrl` y el detalle admin muestra esa foto histórica con respaldo a la imagen actual.
+- **Fotos de iPhone en el panel (spec 020)**: los formularios de producto e imágenes del sitio aceptan HEIC/HEIF, convierten y redimensionan en el navegador antes de enviar (1600 px para producto, 2000 px para sitio), muestran la imagen preparada y permiten configurar el iPhone en JPEG compatible si la conversión falla; el servidor valida el archivo resultante hasta 4 MB.
 ## Variables de entorno
 
  
@@ -170,7 +171,7 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 
 4. Seguridad: la sesión expira tras 10 minutos de inactividad y se informa al usuario al requerir nuevo inicio de sesión. Tras 5 intentos fallidos se aplica un bloqueo temporal de 30 minutos con mensaje específico. Si las credenciales son incorrectas (correo o contraseña), el mensaje es genérico sin indicar cuál dato falló. Las credenciales se validan en servidor.
 
-5. Desde `/admin/accounts` se listan y crean cuentas equivalentes (email, nombre opcional y contraseña mínima de 8 caracteres); no hay roles, borrado ni cambio de contraseñas de terceros. Desde `/admin/site-images` se reemplazan las tres imágenes decorativas con JPG/PNG/WebP de hasta 5 MB; si falla la carga se conserva la imagen anterior y se muestra un mensaje sin secretos.
+5. Desde `/admin/accounts` se listan y crean cuentas equivalentes (email, nombre opcional y contraseña mínima de 8 caracteres); no hay roles, borrado ni cambio de contraseñas de terceros. Desde `/admin/site-images` se reemplazan las tres imágenes decorativas con JPG/PNG/WebP o fotos HEIC del iPhone convertidas en el navegador, de hasta 4 MB; si falla la carga se conserva la imagen anterior y se muestra un mensaje sin secretos.
 
 
 
@@ -180,7 +181,7 @@ Copia `.env.example` a `.env`. **Nunca subas `.env` al repositorio.**
 
 - Requiere `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` configuradas en `.env` (no versionar secretos).
 
-- Con sesión de administrador, gestiona productos desde `/admin/products` (listado con búsqueda/paginación, foto, nombre, marca, precio, stock total, colores con su stock y estado Activo/Inactivo): crear en `/admin/products/new` y editar en `/admin/products/[id]/edit` (nombre, descripción, precio COP entero > 0, marca, imagen JPG/PNG/WebP máx. 5 MB con vista previa, colores con nombre y stock entero ≥ 0, y casilla “Visible en la tienda”). Un producto activo debe tener al menos un color y no se permiten nombres de color duplicados en el mismo producto; los colores con pedidos asociados no se pueden quitar (solo se puede dejar su stock en 0).
+- Con sesión de administrador, gestiona productos desde `/admin/products` (listado con búsqueda/paginación, foto, nombre, marca, precio, stock total, colores con su stock y estado Activo/Inactivo): crear en `/admin/products/new` y editar en `/admin/products/[id]/edit` (nombre, descripción, precio COP entero > 0, marca, imagen JPG/PNG/WebP o foto HEIC del iPhone convertida en el navegador, máx. 4 MB con vista previa, colores con nombre y stock entero ≥ 0, y casilla “Visible en la tienda”). Un producto activo debe tener al menos un color y no se permiten nombres de color duplicados en el mismo producto; los colores con pedidos asociados no se pueden quitar (solo se puede dejar su stock en 0).
 
 - Visibilidad y stock: “Quitar de la tienda” solicita confirmación y desactiva el producto sin borrarlo ni afectar pedidos anteriores; “Activar” lo reactiva sin confirmación. Los productos inactivos no aparecen en catálogo/búsqueda y su detalle responde como no encontrado. Los cambios de datos, stock y visibilidad se reflejan en la tienda.
 
@@ -311,7 +312,7 @@ El backlog completo está en el documento de proyecto, y las pantallas (móvil y
 - Los secretos van solo en variables de entorno, nunca en el código. Ver `.env.example`.
 - Contraseñas cifradas, rutas de `/admin` protegidas y validación de todas las entradas en servidor.
 - La tienda no recibe ni guarda datos de tarjetas.
-- Subida de imágenes limitada a JPG, PNG y WebP, con tamaño máximo de 5 MB.
+- Subida de imágenes limitada a JPG, PNG, WebP o HEIC/HEIF del iPhone convertido en el navegador, con tamaño máximo de 4 MB validado en servidor.
 - Creación de pedidos limitada a 5 por hora por IP (ventana rodante, sin IP en texto plano).
 - Checklist y evidencia: `docs/seguridad.md` (HU-27).
 
